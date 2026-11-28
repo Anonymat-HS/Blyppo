@@ -44,6 +44,7 @@ ${passageRule}
 Règles :
 - Rédige tout dans la langue du cours
 - Teste la compréhension, pas seulement la mémorisation
+- Porte sur les concepts, définitions, principes, méthodes et relations de cause à effet ; ne questionne pas un exemple, une anecdote ou un cas particulier qui sert seulement à illustrer. Exception : si l'exemple est lui-même le contenu à apprendre (ex. une série de phrases à conjuguer), il peut être questionné
 - Options toutes différentes ; varie la position des bonnes réponses
 - Pour "short" et "cloze", donne dans "answers" toutes les variantes acceptables (sigle, nom complet, chiffre en lettres…)
 - Pour "order", donne "items" DANS LE BON ORDRE (l'application les mélangera)
@@ -73,6 +74,7 @@ export function flashcardPrompt(n: number, courseText: string, avoid: string[] =
 
 Règles :
 - Rédige les flashcards dans la langue du cours
+- Va à l'essentiel : recto = concept, définition, principe ou méthode ; pas un exemple qui sert seulement à illustrer (sauf si l'exemple est lui-même le contenu à apprendre)
 - Recto court et précis (une question ou un terme clé)
 - Verso concis mais complet (pas de blabla)
 - Le texte peut contenir des coupures marquées [...] : ignore-les${avoidRule(avoid, "flashcards")}

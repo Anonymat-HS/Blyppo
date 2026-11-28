@@ -49,4 +49,18 @@ describe("quizPrompt", () => {
     }
     expect(prompt).toContain('"passages"')
   })
+
+  it("focuses on essential concepts and keeps the example exception", () => {
+    const prompt = quizPrompt(10, "cours")
+    expect(prompt).toContain("ne questionne pas un exemple")
+    expect(prompt).toContain("si l'exemple est lui-même le contenu à apprendre")
+  })
+})
+
+describe("flashcardPrompt", () => {
+  it("focuses on concepts and keeps the example exception", () => {
+    const prompt = flashcardPrompt(10, "cours")
+    expect(prompt).toContain("pas un exemple qui sert seulement à illustrer")
+    expect(prompt).toContain("sauf si l'exemple est lui-même le contenu à apprendre")
+  })
 })
