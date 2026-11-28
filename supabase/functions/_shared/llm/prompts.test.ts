@@ -55,6 +55,14 @@ describe("quizPrompt", () => {
     expect(prompt).toContain("ne questionne pas un exemple")
     expect(prompt).toContain("si l'exemple est lui-même le contenu à apprendre")
   })
+
+  it("asks for one image-indexed question per embedded figure only when images are present", () => {
+    expect(quizPrompt(5, "cours")).not.toContain("image_index")
+    const prompt = quizPrompt(5, "cours", [], 2)
+    expect(prompt).toContain("image_index")
+    expect(prompt).toContain("0 à 1")
+    expect(prompt).toContain('"image_index": 0')
+  })
 })
 
 describe("flashcardPrompt", () => {

@@ -36,6 +36,7 @@ $$;
 begin; set local role anon;
 select pg_temp.expect('anon reads courses', (select count(*) from courses) = 0);
 select pg_temp.expect('anon lists avatars', (select count(*) from storage.objects) = 0);
+select pg_temp.expect('anon reads course images', (select count(*) from course_images) = 0);
 select pg_temp.expect_error('anon inserts a course',
   $$insert into courses (user_id, titre, texte_extrait) values ('11111111-1111-1111-1111-111111111111','x','x')$$);
 select pg_temp.expect_error('anon sends feedback', $$insert into feedback (kind, message) values ('general','x')$$);
@@ -45,6 +46,7 @@ rollback;
 begin; set local role authenticated; set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 select pg_temp.expect('alice sees bob courses', (select count(*) from courses where user_id = '22222222-2222-2222-2222-222222222222') = 0);
 select pg_temp.expect('alice sees bob quizzes', (select count(*) from quizzes where course_id = 'bbbbbbbb-0000-0000-0000-000000000001') = 0);
+select pg_temp.expect('alice sees bob images', (select count(*) from course_images where course_id = 'bbbbbbbb-0000-0000-0000-000000000001') = 0);
 select pg_temp.expect_error('alice reports bob question',
   $$insert into feedback (kind, quiz_id, reason) values ('question','bbbbbbbb-1111-0000-0000-000000000001','other')$$);
 select pg_temp.expect_error('alice uploads into bob folder',
@@ -59,6 +61,9 @@ rollback;
 \echo 'reading passages are private and server-written'
 begin; set local role authenticated; set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 select pg_temp.expect('alice sees her passage only', (select count(*) = 1 and bool_and(text = 'Alice case study') from quiz_passages));
+select pg_temp.expect('alice sees her image only', (select count(*) = 1 and bool_and(mime = 'image/png') from course_images));
+select pg_temp.expect_error('alice writes an image',
+  $$insert into course_images (course_id, mime, data) values ('aaaaaaaa-0000-0000-0000-000000000001','image/png','x')$$);
 select pg_temp.expect_error('alice writes a passage',
   $$insert into quiz_passages (course_id, text) values ('aaaaaaaa-0000-0000-0000-000000000001', 'x')$$);
 select pg_temp.expect_error('alice writes a question',

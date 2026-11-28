@@ -23,6 +23,16 @@ create table quiz_passages (
   created_at timestamptz not null default now()
 );
 
+-- Figures extracted from PPTX / ODP slides (migration 008). Written by the Edge
+-- Functions only, read by the course owner.
+create table course_images (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references courses on delete cascade,
+  mime text not null check (mime in ('image/png', 'image/jpeg', 'image/gif', 'image/webp')),
+  data text not null,
+  created_at timestamptz not null default now()
+);
+
 create table quizzes (
   id uuid primary key default gen_random_uuid(),
   course_id uuid not null references courses on delete cascade,
@@ -38,6 +48,8 @@ create table quizzes (
   answers jsonb,
   explication text,
   passage_id uuid references quiz_passages on delete cascade,
+  -- Figure the question is about, when it came from an image (migration 008)
+  image_id uuid references course_images on delete set null,
   -- Generation round that created it (1 at upload, +1 per "new questions")
   round int not null default 1 check (round > 0),
   created_at timestamptz default now()
@@ -134,6 +146,8 @@ create table user_plans (
 create index idx_courses_user_id on courses(user_id);
 create index idx_quizzes_course_id on quizzes(course_id);
 create index idx_quizzes_passage_id on quizzes(passage_id);
+create index idx_quizzes_image_id on quizzes(image_id);
+create index idx_course_images_course_id on course_images(course_id);
 create index idx_quiz_passages_course_id on quiz_passages(course_id);
 create index idx_flashcards_course_id on flashcards(course_id);
 create index idx_user_progress_user_id on user_progress(user_id);
@@ -150,6 +164,7 @@ create index idx_study_events_user_created on study_events(user_id, created_at);
 alter table courses enable row level security;
 alter table quizzes enable row level security;
 alter table quiz_passages enable row level security;
+alter table course_images enable row level security;
 alter table flashcards enable row level security;
 alter table user_progress enable row level security;
 alter table flashcard_progress enable row level security;
@@ -195,6 +210,12 @@ create policy "Users can view quizzes for own courses"
 -- quiz_passages: readable by the course owner, written by the Edge Functions only
 create policy "Users can view passages of own courses"
   on quiz_passages for select
+  to authenticated
+  using (course_id in (select id from courses where user_id = auth.uid()));
+
+-- course_images: readable by the course owner, written by the Edge Functions only
+create policy "Users can view images of own courses"
+  on course_images for select
   to authenticated
   using (course_id in (select id from courses where user_id = auth.uid()));
 

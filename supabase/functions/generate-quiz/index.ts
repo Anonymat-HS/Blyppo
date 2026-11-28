@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { authenticate, clampInt, handle, HttpError } from "../_shared/http.ts"
-import { generateOnce, loadCourseText, nextRound } from "../_shared/generation.ts"
+import { generateOnce, loadCourseImages, loadCourseText, nextRound } from "../_shared/generation.ts"
 import { generateQuiz } from "../_shared/llm/index.ts"
 import { getPlanLimits } from "../_shared/plans.ts"
 
@@ -20,6 +20,7 @@ serve((req) =>
     )
 
     const courseText = await loadCourseText(supabase, user.id, courseId)
+    const images = await loadCourseImages(supabase, courseId)
 
     // { more: true } asks for a new set of questions, different from the existing ones
     if (body.more === true) {
@@ -29,10 +30,16 @@ serve((req) =>
         user.id,
         courseId,
         "quiz",
-        () => generateQuiz(courseText, numberOfQuestions, { round, avoid: existing }),
+        () => generateQuiz(courseText, numberOfQuestions, { round, avoid: existing, images }),
         round
       )
     }
-    return generateOnce(supabase, user.id, courseId, "quiz", () => generateQuiz(courseText, numberOfQuestions))
+    return generateOnce(
+      supabase,
+      user.id,
+      courseId,
+      "quiz",
+      () => generateQuiz(courseText, numberOfQuestions, { images })
+    )
   })
 )

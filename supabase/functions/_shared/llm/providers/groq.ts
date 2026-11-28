@@ -1,19 +1,34 @@
-import type { LLMProvider } from "../types.ts"
+import type { LLMProvider, VisionImage } from "../types.ts"
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 const MAX_ATTEMPTS = 3
 // Groq retires models regularly: override with the GROQ_MODEL secret when this one disappears.
 const DEFAULT_MODEL = "openai/gpt-oss-120b"
+// Available on the free key with image input and JSON mode (verified live).
+const DEFAULT_VISION_MODEL = "qwen/qwen3.8-27b"
 // The free tier allows 8000 tokens per minute: prompt + max_tokens must stay under it.
 const MAX_OUTPUT_TOKENS = 3500
 
 export const groqProvider: LLMProvider = {
-  async complete(prompt: string): Promise<string> {
+  async complete(prompt: string, images: VisionImage[] = []): Promise<string> {
     const apiKey = Deno.env.get("GROQ_API_KEY")
     if (!apiKey) throw new Error("GROQ_API_KEY not set")
-    const model = Deno.env.get("GROQ_MODEL") ?? DEFAULT_MODEL
+    const vision = images.length > 0
+    const model = vision
+      ? Deno.env.get("GROQ_VISION_MODEL") ?? DEFAULT_VISION_MODEL
+      : Deno.env.get("GROQ_MODEL") ?? DEFAULT_MODEL
     // gpt-oss models "think" before answering; keep that short so the answer fits
-    const reasoning = model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}
+    const reasoning =
+      !vision && model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}
+    const content: string | unknown[] = vision
+      ? [
+          { type: "text", text: prompt },
+          ...images.map((image) => ({
+            type: "image_url",
+            image_url: { url: `data:${image.mime};base64,${image.data}` },
+          })),
+        ]
+      : prompt
 
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       const res = await fetch(GROQ_API_URL, {
@@ -24,7 +39,7 @@ export const groqProvider: LLMProvider = {
         },
         body: JSON.stringify({
           model,
-          messages: [{ role: "user", content: prompt }],
+          messages: [{ role: "user", content }],
           temperature: 0.7,
           max_tokens: MAX_OUTPUT_TOKENS,
           response_format: { type: "json_object" },

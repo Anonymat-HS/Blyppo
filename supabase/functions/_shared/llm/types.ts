@@ -19,11 +19,26 @@ export interface GeneratedQuizItem {
   explication: string
   /** Text the question is about (a passage, a case study); questions sharing it are played together */
   passage?: string
+  /** Index of the embedded figure this question is about, as sent to the model */
+  imageIndex?: number
+  /** Set when the question is linked to a stored course image */
+  image_id?: string | null
 }
 
 export interface GeneratedFlashcard {
   recto: string
   verso: string
+}
+
+/** Base64 image sent alongside a prompt to a vision-capable provider. */
+export interface VisionImage {
+  mime: string
+  data: string
+}
+
+/** A stored course figure, ready to be shown and sent to the vision model. */
+export interface CourseImage extends VisionImage {
+  id: string
 }
 
 /**
@@ -33,5 +48,5 @@ export interface GeneratedFlashcard {
  * The model is always asked for a JSON object.
  */
 export interface LLMProvider {
-  complete(prompt: string): Promise<string>
+  complete(prompt: string, images?: VisionImage[]): Promise<string>
 }

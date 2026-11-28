@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest"
 import { zipSync } from "fflate"
-import { decodeText, DEFAULT_LIMITS, extractOfficeText, officeFormat, OfficeError } from "./office"
+import {
+  decodeText,
+  DEFAULT_IMAGE_LIMITS,
+  DEFAULT_LIMITS,
+  extractOfficeImages,
+  extractOfficeText,
+  officeFormat,
+  OfficeError,
+} from "./office"
 
 const enc = (text: string) => new TextEncoder().encode(text)
+const png = (bytes: number) =>
+  new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Array(bytes).fill(7)])
+const jpeg = (bytes: number) => new Uint8Array([0xff, 0xd8, 0xff, ...Array(bytes).fill(3)])
+const fromBase64 = (data: string) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
 
 const docx = (paragraphs: string[]) =>
   zipSync({
@@ -156,5 +168,59 @@ describe("decodeText", () => {
       ...enc("La m"), 0xe9, ...enc("taphase"),
     ])
     expect(decodeText(latin1)).toBe("La métaphase")
+  })
+})
+
+describe("extractOfficeImages", () => {
+  it("extracts PowerPoint media with a validated MIME type", () => {
+    const bytes = zipSync({
+      "ppt/slides/slide1.xml": enc("<p:sld/>"),
+      "ppt/media/image1.png": png(1200),
+      "ppt/media/image2.jpeg": jpeg(1200),
+    })
+    const images = extractOfficeImages(bytes, "pptx")
+    expect(images.map((i) => i.mime)).toEqual(["image/png", "image/jpeg"])
+    expect(fromBase64(images[0].data)).toEqual(png(1200))
+  })
+
+  it("extracts OpenDocument pictures", () => {
+    const bytes = zipSync({
+      "content.xml": enc("<office:document-content/>"),
+      "Pictures/1000000000000001.png": png(1200),
+    })
+    expect(extractOfficeImages(bytes, "odp")[0].mime).toBe("image/png")
+  })
+
+  it("ignores SVGs, tiny icons, non-image entries and formats without slides", () => {
+    const bytes = zipSync({
+      "ppt/media/logo.svg": enc('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
+      "ppt/media/icon.png": png(5),
+      "ppt/media/notes.txt": enc("not an image"),
+      "ppt/media/diagram.png": png(1200),
+    })
+    expect(extractOfficeImages(bytes, "pptx").map((i) => i.mime)).toEqual(["image/png"])
+    expect(extractOfficeImages(bytes, "docx")).toEqual([])
+  })
+
+  it("caps the number of images and the size of each one server-side", () => {
+    const bytes = zipSync(
+      Object.fromEntries(
+        Array.from({ length: 6 }, (_, i) => [`ppt/media/img${i}.png`, png(1200)])
+      )
+    )
+    const capped = extractOfficeImages(bytes, "pptx", {
+      ...DEFAULT_IMAGE_LIMITS,
+      maxImages: 2,
+    })
+    expect(capped).toHaveLength(2)
+
+    const big = zipSync({ "ppt/media/big.png": png(2000) })
+    expect(
+      extractOfficeImages(big, "pptx", { ...DEFAULT_IMAGE_LIMITS, maxBytes: 100 })
+    ).toEqual([])
+  })
+
+  it("reports corrupt archives through OfficeError", () => {
+    expect(() => extractOfficeImages(enc("not a zip"), "pptx")).toThrow(OfficeError)
   })
 })

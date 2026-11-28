@@ -25,6 +25,25 @@ export const DEFAULT_LIMITS: OfficeLimits = {
   maxEntries: 2000,
 }
 
+/** A raster figure kept from a slide deck, base64 without the `data:` prefix. */
+export interface OfficeImage {
+  mime: "image/png" | "image/jpeg" | "image/gif" | "image/webp"
+  data: string
+}
+
+export interface OfficeImageLimits {
+  maxImages: number
+  minBytes: number
+  maxBytes: number
+}
+
+/** Bounds both the vision bill and the amount of data sent back to the browser. */
+export const DEFAULT_IMAGE_LIMITS: OfficeImageLimits = {
+  maxImages: 3,
+  minBytes: 1000,
+  maxBytes: 750_000,
+}
+
 /** Below this, the document has no usable course text (a cover page, an empty file). */
 const MIN_TEXT_CHARS = 20
 
@@ -202,4 +221,57 @@ export function extractOfficeText(
 
   if (cleaned.length < MIN_TEXT_CHARS) throw new OfficeError("no-text")
   return cleaned
+}
+
+const IMAGE_PATHS: Partial<Record<OfficeFormat, RegExp>> = {
+  pptx: /^ppt\/media\/[^/]+$/,
+  odp: /^Pictures\/[^/]+$/,
+}
+
+function imageMime(bytes: Uint8Array): OfficeImage["mime"] | null {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)
+    return "image/png"
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg"
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38)
+    return "image/gif"
+  // RIFF....WEBP: four bytes of size sit between the two signatures.
+  if (
+    bytes.length > 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
+  )
+    return "image/webp"
+  return null
+}
+
+function base64(bytes: Uint8Array): string {
+  let binary = ""
+  // Chunk it: spreading a whole multi-megabyte image overflows the call stack.
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  }
+  return btoa(binary)
+}
+
+/**
+ * Slide diagrams are already inside the ZIP, so they need no browser
+ * rasterisation. SVGs are skipped: they are not valid vision input and could
+ * carry scripts once rendered.
+ */
+export function extractOfficeImages(
+  bytes: Uint8Array,
+  format: OfficeFormat,
+  limits: OfficeImageLimits = DEFAULT_IMAGE_LIMITS
+): OfficeImage[] {
+  const path = IMAGE_PATHS[format]
+  if (!path) return []
+  const entries = readEntries(bytes, (name) => path.test(name), DEFAULT_LIMITS)
+  const images: OfficeImage[] = []
+  for (const data of Object.values(entries)) {
+    if (data.length < limits.minBytes || data.length > limits.maxBytes) continue
+    const mime = imageMime(data)
+    if (mime) images.push({ mime, data: base64(data) })
+    if (images.length >= limits.maxImages) break
+  }
+  return images
 }

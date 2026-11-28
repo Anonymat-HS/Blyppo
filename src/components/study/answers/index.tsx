@@ -1,4 +1,4 @@
-import { BookOpenText } from "lucide-react"
+import { BookOpenText, Image as ImageIcon } from "lucide-react"
 import type { QuizQuestion } from "@/lib/types"
 import { typeOf, type QuizResponse } from "@/lib/utils/quiz"
 import { useT } from "@/lib/i18n"
@@ -50,6 +50,27 @@ export function PassageCard({ text }: { text: string }) {
         {t("Read this text")}
       </p>
       <p className="text-sm sm:text-base leading-relaxed text-white/80 whitespace-pre-line">{text}</p>
+    </div>
+  )
+}
+
+/** The figure a question is about. Its box is sized upfront: no layout shift. */
+export function ImageCard({ image }: { image: NonNullable<QuizQuestion["image"]> }) {
+  const { t } = useT()
+  return (
+    <div className="mb-6 p-3 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 border-l-4 border-l-spark">
+      <p className="flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase text-spark mb-2">
+        <ImageIcon size={14} />
+        {t("Look at this figure")}
+      </p>
+      <div className="h-48 sm:h-64 w-full overflow-hidden rounded-xl bg-white">
+        <img
+          src={`data:${image.mime};base64,${image.data}`}
+          alt={t("Figure from your course")}
+          loading="lazy"
+          className="w-full h-full object-contain"
+        />
+      </div>
     </div>
   )
 }

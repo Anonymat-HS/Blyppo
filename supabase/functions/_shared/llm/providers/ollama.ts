@@ -1,7 +1,8 @@
-import type { LLMProvider } from "../types.ts"
+import type { LLMProvider, VisionImage } from "../types.ts"
 
 export const ollamaProvider: LLMProvider = {
-  async complete(prompt: string): Promise<string> {
+  async complete(prompt: string, images: VisionImage[] = []): Promise<string> {
+    if (images.length) throw new Error("Ollama provider does not support images")
     const baseUrl = Deno.env.get("OLLAMA_URL") ?? "http://localhost:11434"
 
     const res = await fetch(`${baseUrl}/api/generate`, {

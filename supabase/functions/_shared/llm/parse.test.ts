@@ -60,6 +60,15 @@ describe("parseQuiz", () => {
     const [item] = parseQuiz(JSON.stringify([{ ...valid, explication: undefined }]))
     expect(item.explication).toBe("")
   })
+
+  it("keeps a valid image index and drops a malformed one", () => {
+    const [linked] = parseQuiz(JSON.stringify([{ ...valid, image_index: 1 }]))
+    expect(linked.imageIndex).toBe(1)
+    for (const bad of [-1, 1.5, "0", null]) {
+      const [item] = parseQuiz(JSON.stringify([{ ...valid, image_index: bad }]))
+      expect(item.imageIndex).toBeUndefined()
+    }
+  })
 })
 
 describe("parseQuiz question types", () => {

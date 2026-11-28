@@ -15,7 +15,7 @@ export async function fetchQuizCountsByCourses(
 }
 
 const QUESTION_COLUMNS =
-  "id, course_id, type, question, options, bonne_reponse, answers, explication, passage:quiz_passages(id, text)"
+  "id, course_id, type, question, options, bonne_reponse, answers, explication, passage:quiz_passages(id, text), image:course_images(id, mime, data)"
 
 /** Every question of a course, with its passage when it has one. */
 export async function fetchQuestionsForCourse(courseId: string): Promise<QuizQuestion[]> {
