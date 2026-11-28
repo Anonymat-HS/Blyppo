@@ -50,8 +50,8 @@ const fr: Record<string, string> = {
   "Start a quiz": "Lancer un quiz",
   "Review flashcards": "Réviser les flashcards",
   "Your first quiz is one upload away": "Ton premier quiz n'est qu'à un import",
-  "Upload a course (PDF, TXT or Markdown) and Blyppo writes a quiz and a flashcard deck from it.":
-    "Importe un cours (PDF, TXT ou Markdown) et Blyppo en tire un quiz et un paquet de flashcards.",
+  "Upload a course (PDF, Word, PowerPoint or Markdown) and Blyppo writes a quiz and a flashcard deck from it.":
+    "Importe un cours (PDF, Word, PowerPoint ou Markdown) et Blyppo en tire un quiz et un paquet de flashcards.",
   "Upload a course": "Importer un cours",
   "Your courses": "Tes cours",
   "Search courses": "Rechercher un cours",
@@ -76,8 +76,8 @@ const fr: Record<string, string> = {
   "Pausing between generations...": "Petite pause entre les générations…",
   "Please enter a course title before uploading.": "Saisis un titre de cours avant d'importer.",
   "File exceeds the {mb} MB limit of your plan.": "Le fichier dépasse la limite de {mb} Mo de ton forfait.",
-  "Unsupported file type. Please upload a PDF, TXT, or MD file.":
-    "Type de fichier non pris en charge. Importe un fichier PDF, TXT ou MD.",
+  "Unsupported file type. Please upload a PDF, Word, PowerPoint, OpenDocument, EPUB, TXT or MD file.":
+    "Type de fichier non pris en charge. Importe un fichier PDF, Word, PowerPoint, OpenDocument, EPUB, TXT ou MD.",
   "Uploading document": "Envoi du document",
   "Extracting text and saving to your library": "Extraction du texte et enregistrement dans ta bibliothèque",
   "Back to Dashboard": "Retour au tableau de bord",
