@@ -98,6 +98,8 @@ It started as a personal need, revising networking, Java and API coursework as a
 
 Plus **reading passages**: a short text or case study followed by 2-3 questions, always played together.
 
+Diagrams embedded in **PPTX/ODP** decks are kept as private course images: the quiz shows the figure with the question and asks about what is visible in it (at most 3 images per course).
+
 ### Study
 - **Fresh sessions**: each quiz picks 5, 10 or 20 questions, never-played first, then missed ones, in a new order
 - **Mistake review** at the end of a quiz, and **"Retry my misses"** to replay only those
@@ -129,15 +131,15 @@ Plus **reading passages**: a short text or case study followed by 2-3 questions,
 | Routing | Hash-based (`#/quiz/<courseId>`), handled in `src/App.tsx`, no router dependency |
 | Backend | Supabase Edge Functions (Deno) |
 | Database & auth | Supabase (PostgreSQL + Row Level Security) |
-| AI / LLM | Provider abstraction: Groq (`openai/gpt-oss-120b` by default), Gemini, Ollama |
-| Document parsing | `unpdf` for PDF, `fflate` for Office/EPUB (ZIP + XML), both Deno-compatible |
+| AI / LLM | Provider abstraction: Groq (`openai/gpt-oss-120b` for text, `qwen/qwen3.8-27b` for images), Gemini, Ollama |
+| Document parsing | `unpdf` for PDF, `fflate` for Office/EPUB (ZIP + XML, plus embedded slide figures), both Deno-compatible |
 | Quality | Vitest, ESLint, GitHub Actions CI |
 | Hosting | Vercel (frontend), Supabase (backend) |
 
 ## How it works
 
-1. **Upload**: the Upload page sends the file to the `extract-course` Edge Function, which extracts the text and stores the course.
-2. **Generate**: `generate-quiz` and `generate-flashcards` send a sample of the course text to the LLM, validate its JSON output and save the questions and cards.
+1. **Upload**: the Upload page sends the file to the `extract-course` Edge Function, which extracts the text and any embedded PPTX/ODP figures and stores the course.
+2. **Generate**: `generate-quiz` and `generate-flashcards` send a sample of the course text (and up to 3 figures for quizzes) to the LLM, validate its JSON output and save the questions and cards.
 3. **Practise**: the Quiz and Flashcards pages read them back; every answer and rating is saved to the user's progress.
 4. **Track**: the Progress page and the `useUserStats` hook turn that history into streaks, scores and activity charts.
 
@@ -166,7 +168,7 @@ supabase/
   storage.sql            # Avatars bucket + policies
   migrations/            # SQL to upgrade a database created with an older schema
   functions/
-    extract-course/      # PDF / Office / EPUB / text → text
+    extract-course/      # PDF / Office / EPUB / text → text + embedded slide figures
     generate-quiz/       # LLM → quiz questions → DB
     generate-flashcards/ # LLM → flashcards → DB
     delete-account/      # Deletes the caller's account and data
@@ -236,6 +238,7 @@ CI runs typecheck, lint, tests and build on every pull request.
 | `LLM_PROVIDER` | `groq` (default), `gemini` or `ollama` |
 | `GROQ_API_KEY` | Groq API key (when using Groq) |
 | `GROQ_MODEL` | Optional. Groq model id (default `openai/gpt-oss-120b`) |
+| `GROQ_VISION_MODEL` | Optional. Groq model used when a course has images (default `qwen/qwen3.8-27b`) |
 | `GEMINI_API_KEY` | Gemini API key (when using Gemini) |
 | `OLLAMA_URL` | Ollama endpoint (when using Ollama) |
 | `LLM_MAX_INPUT_WORDS` | Optional. Words of course text sent to the LLM (default 2200) |
@@ -295,7 +298,7 @@ The seeded numbers are placeholders; adjust them with `update plans`. Limits are
 
 ## Known limitations
 
-- Text-based documents only (no OCR for scans or photos)
+- Scanned PDFs and photos are not supported yet (no OCR); diagrams embedded in PPTX/ODP slides are supported
 - Legacy binary formats (.doc, .ppt) are refused; save them as .docx / .pptx
 - 2200 words of course text are sent to the LLM per generation
 - No payment integration yet: plans are assigned manually
