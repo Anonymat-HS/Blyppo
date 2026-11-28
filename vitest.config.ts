@@ -5,7 +5,7 @@ export default defineConfig({
     alias: {
       "@": `${import.meta.dirname}/src`,
       // Edge Functions import from esm.sh; tests run the same code on the npm build.
-      "https://esm.sh/fflate@0.8.2": "fflate",
+      "https://esm.sh/fflate@0.8.3": "fflate",
     },
   },
   test: {
