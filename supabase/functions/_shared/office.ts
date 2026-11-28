@@ -1,4 +1,4 @@
-import { unzipSync } from "https://esm.sh/fflate@0.8.2"
+import { unzipSync } from "https://esm.sh/fflate@0.8.3"
 
 /** Word, PowerPoint, OpenDocument and EPUB are all ZIP archives of XML. */
 export type OfficeFormat = "docx" | "pptx" | "odt" | "odp" | "epub"
@@ -105,7 +105,10 @@ function textOf(entries: Record<string, Uint8Array>, name: string): string {
 }
 
 function runs(block: string, tag: "w:t" | "a:t"): string {
-  const found = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "g")) ?? []
+  const found =
+    tag === "w:t"
+      ? block.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) ?? []
+      : block.match(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g) ?? []
   return found.map((run) => run.replace(/<[^>]*>/g, "")).join("")
 }
 
