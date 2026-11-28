@@ -102,6 +102,8 @@ input:focus-visible {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  /* Firefox ignores backface-visibility on an element without its own transform */
+  transform: rotateY(0deg);
   overflow-y: auto;
 }
 .kz-face-back { transform: rotateY(180deg); }
