@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { extractText, getDocumentProxy } from "https://esm.sh/unpdf@1.6.2"
 import { authenticate, handle, HttpError, json } from "../_shared/http.ts"
+import { decodeText, extractOfficeText, OfficeError, officeFormat } from "../_shared/office.ts"
 import { getPlanLimits } from "../_shared/plans.ts"
 import { claimUsage } from "../_shared/usage.ts"
 
@@ -35,8 +36,13 @@ serve((req) =>
 
     const fileName = file.name.toLowerCase()
     const isPdf = fileName.endsWith(".pdf")
-    if (!isPdf && !fileName.endsWith(".txt") && !fileName.endsWith(".md")) {
-      throw new HttpError(415, "Unsupported file type. Please upload a PDF, TXT, or MD file.")
+    const isPlain = fileName.endsWith(".txt") || fileName.endsWith(".md")
+    const format = officeFormat(fileName)
+    if (!isPdf && !isPlain && !format) {
+      throw new HttpError(
+        415,
+        "Unsupported file type. Please upload a PDF, Word, PowerPoint, OpenDocument, EPUB, TXT or MD file."
+      )
     }
 
     // Each course costs two LLM calls: cap how many a user can upload per day.
@@ -62,8 +68,23 @@ serve((req) =>
       } catch {
         throw new HttpError(422, "This PDF could not be read. It may be damaged or password-protected.")
       }
+    } else if (format) {
+      try {
+        texteExtrait = extractOfficeText(bytes, format)
+      } catch (err) {
+        if (!(err instanceof OfficeError)) throw err
+        if (err.reason === "too-big") {
+          throw new HttpError(413, "This file is too large once decompressed.")
+        }
+        throw new HttpError(
+          422,
+          err.reason === "no-text"
+            ? "No text found in this file. It may contain images only, which is not supported yet."
+            : "This file could not be read. It may be damaged."
+        )
+      }
     } else {
-      texteExtrait = new TextDecoder().decode(bytes)
+      texteExtrait = decodeText(bytes)
     }
     texteExtrait = texteExtrait.trim().slice(0, MAX_TEXT_CHARS)
 

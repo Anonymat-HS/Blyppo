@@ -40,7 +40,7 @@ Re-reading and highlighting *feel* productive, but they are weak for long-term m
 
 Blyppo automates the boring part, writing the questions:
 
-1. **Upload** a course: PDF, TXT or Markdown.
+1. **Upload** a course: PDF, Word (.docx), PowerPoint (.pptx), OpenDocument (.odt/.odp), EPUB, TXT or Markdown.
 2. **Blyppo writes** a varied quiz and a flashcard deck **from your own material**, not from the internet.
 3. **Practise**: answer before you see the solution, review what you missed, and let flashcards come back right before you forget them.
 
@@ -130,7 +130,7 @@ Plus **reading passages**: a short text or case study followed by 2-3 questions,
 | Backend | Supabase Edge Functions (Deno) |
 | Database & auth | Supabase (PostgreSQL + Row Level Security) |
 | AI / LLM | Provider abstraction: Groq (`openai/gpt-oss-120b` by default), Gemini, Ollama |
-| PDF parsing | `unpdf` (Deno-compatible) |
+| Document parsing | `unpdf` for PDF, `fflate` for Office/EPUB (ZIP + XML), both Deno-compatible |
 | Quality | Vitest, ESLint, GitHub Actions CI |
 | Hosting | Vercel (frontend), Supabase (backend) |
 
@@ -166,7 +166,7 @@ supabase/
   storage.sql            # Avatars bucket + policies
   migrations/            # SQL to upgrade a database created with an older schema
   functions/
-    extract-course/      # PDF / TXT / MD → text
+    extract-course/      # PDF / Office / EPUB / text → text
     generate-quiz/       # LLM → quiz questions → DB
     generate-flashcards/ # LLM → flashcards → DB
     delete-account/      # Deletes the caller's account and data
@@ -295,7 +295,8 @@ The seeded numbers are placeholders; adjust them with `update plans`. Limits are
 
 ## Known limitations
 
-- Text-based PDFs only (no OCR for scanned documents)
+- Text-based documents only (no OCR for scans or photos)
+- Legacy binary formats (.doc, .ppt) are refused; save them as .docx / .pptx
 - 2200 words of course text are sent to the LLM per generation
 - No payment integration yet: plans are assigned manually
 

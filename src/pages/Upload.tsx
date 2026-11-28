@@ -93,8 +93,12 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
       return
     }
 
-    if (!/\.(pdf|txt|md)$/i.test(file.name)) {
-      setErrorMessage(t("Unsupported file type. Please upload a PDF, TXT, or MD file."))
+    if (!/\.(pdf|txt|md|docx|pptx|odt|odp|epub)$/i.test(file.name)) {
+      setErrorMessage(
+        t(
+          "Unsupported file type. Please upload a PDF, Word, PowerPoint, OpenDocument, EPUB, TXT or MD file."
+        )
+      )
       setState("error")
       return
     }
@@ -220,7 +224,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
                 </p>
               </div>
               <div className="flex gap-2 mt-1 flex-wrap justify-center">
-                {["PDF", "TXT", "MD"].map((fmt) => (
+                {["PDF", "DOCX", "PPTX", "EPUB", "MD"].map((fmt) => (
                   <span
                     key={fmt}
                     className="px-2.5 py-1 text-xs rounded-lg font-mono"
@@ -255,7 +259,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
             <input
               ref={inputRef}
               type="file"
-              accept=".pdf,.txt,.md"
+              accept=".pdf,.txt,.md,.docx,.pptx,.odt,.odp,.epub"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0]

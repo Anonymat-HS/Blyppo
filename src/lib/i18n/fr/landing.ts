@@ -21,8 +21,8 @@ const fr: Record<string, string> = {
   "How it works": "Comment ça marche",
   "From raw notes to exam-ready in three steps": "De tes notes brutes à prêt pour l'examen, en trois étapes",
   "Upload your materials": "Importe tes supports",
-  "Drop in a PDF, a text file or Markdown notes. One course, one upload.":
-    "Dépose un PDF, un fichier texte ou des notes Markdown. Un cours, un import.",
+  "Drop in a PDF, a Word document, a slide deck or Markdown notes. One course, one upload.":
+    "Dépose un PDF, un document Word, une présentation ou des notes Markdown. Un cours, un import.",
   "Get a quiz and a deck": "Reçois un quiz et un paquet de cartes",
   "Blyppo reads your material and writes quiz questions and flashcards straight from it, not from the internet.":
     "Blyppo lit ton cours et en tire directement des questions de quiz et des flashcards, pas d'Internet.",
