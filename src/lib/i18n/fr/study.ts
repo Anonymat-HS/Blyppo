@@ -167,6 +167,8 @@ const fr: Record<string, string> = {
   "One quiz with questions from every course you tick.": "Un seul quiz avec des questions de chaque cours que tu coches.",
   "Start the mixed quiz · {n} questions available": "Lancer le quiz mélangé · {n} questions disponibles",
   "Tick at least 2 courses": "Coche au moins 2 cours",
+  "Look at this figure": "Regarde cette figure",
+  "Figure from your course": "Figure de ton cours",
 }
 
 export default fr

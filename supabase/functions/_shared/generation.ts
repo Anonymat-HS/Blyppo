@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { HttpError, json } from "./http.ts"
+import type { CourseImage } from "./llm/types.ts"
+import { DEFAULT_IMAGE_LIMITS } from "./office.ts"
 import { claimUsage } from "./usage.ts"
 
 type Kind = "quiz" | "flashcards"
@@ -27,6 +29,21 @@ export async function loadCourseText(
     .single()
   if (error || !course) throw new HttpError(404, "Course not found")
   return course.texte_extrait
+}
+
+/** Figures of the caller's course, capped at what the vision model accepts. */
+export async function loadCourseImages(
+  supabase: SupabaseClient,
+  courseId: string
+): Promise<CourseImage[]> {
+  const { data, error } = await supabase
+    .from("course_images")
+    .select("id, mime, data")
+    .eq("course_id", courseId)
+    .order("created_at", { ascending: true })
+    .limit(DEFAULT_IMAGE_LIMITS.maxImages)
+  if (error) throw new Error(error.message)
+  return (data ?? []) as CourseImage[]
 }
 
 export interface NextRound {

@@ -36,6 +36,8 @@ export interface QuizQuestion
   answers?: string[] | null;
   /** Text the question is about, shared by the questions of the same passage */
   passage?: { id: string; text: string } | null;
+  /** Figure the question is about, stored base64 with its MIME type (migration 008) */
+  image?: { id: string; mime: string; data: string } | null;
 }
 
 export interface Flashcard {

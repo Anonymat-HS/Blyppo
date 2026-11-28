@@ -1,4 +1,4 @@
-import type { GeneratedFlashcard, GeneratedQuizItem, LLMProvider } from "./types.ts"
+import type { CourseImage, GeneratedFlashcard, GeneratedQuizItem, LLMProvider } from "./types.ts"
 import { geminiProvider } from "./providers/gemini.ts"
 import { groqProvider } from "./providers/groq.ts"
 import { ollamaProvider } from "./providers/ollama.ts"
@@ -6,7 +6,7 @@ import { flashcardPrompt, quizPrompt } from "./prompts.ts"
 import { limitQuestions, parseFlashcards, parseQuiz } from "./parse.ts"
 import { avoidList, maxWords, sampleText } from "./text.ts"
 
-export type { GeneratedFlashcard, GeneratedQuizItem, LLMProvider } from "./types.ts"
+export type { CourseImage, GeneratedFlashcard, GeneratedQuizItem, LLMProvider } from "./types.ts"
 
 const providers: Record<string, LLMProvider> = {
   gemini: geminiProvider,
@@ -31,6 +31,8 @@ export interface RoundOptions {
   round?: number
   /** Questions or card fronts the course already has */
   avoid?: string[]
+  /** Stored figures of the course, sent to a vision provider when present */
+  images?: CourseImage[]
 }
 
 /** Course-text budget once the avoid list has taken its share of the prompt. */
@@ -42,12 +44,15 @@ function courseBudget(avoid: string[]): number {
 export async function generateQuiz(
   courseText: string,
   n: number,
-  { round = 1, avoid = [] }: RoundOptions = {}
+  { round = 1, avoid = [], images = [] }: RoundOptions = {}
 ): Promise<GeneratedQuizItem[]> {
   const list = avoidList(avoid)
   const text = sampleText(courseText, courseBudget(list), round)
-  const raw = await getLLMProvider().complete(quizPrompt(n, text, list))
-  return limitQuestions(parseQuiz(raw), n)
+  const raw = await getLLMProvider().complete(quizPrompt(n, text, list, images.length), images)
+  // The model answers with an index into `images`; the database wants an id.
+  return limitQuestions(parseQuiz(raw), n).map(({ imageIndex, ...item }) =>
+    imageIndex === undefined ? item : { ...item, image_id: images[imageIndex]?.id ?? null }
+  )
 }
 
 export async function generateFlashcards(

@@ -26,11 +26,21 @@ export function quizMix(n: number) {
   return { single, multiple, trueFalse, written, order, passageQuestions }
 }
 
-export function quizPrompt(n: number, courseText: string, avoid: string[] = []): string {
+export function quizPrompt(
+  n: number,
+  courseText: string,
+  avoid: string[] = [],
+  imageCount = 0
+): string {
   const mix = quizMix(n)
   const passageRule = mix.passageQuestions
     ? `- 1 passage : un court texte (60 à 150 mots) tiré du cours ou un petit cas pratique inventé à partir du cours, suivi de ${mix.passageQuestions} questions qui ne se répondent qu'en le lisant (types single, multiple, true_false ou short)`
     : "- Aucun passage : \"passages\" est un tableau vide"
+  // One question per figure: the app links it back to the image via image_index.
+  const imageRule = imageCount
+    ? `\n- ${imageCount} image${imageCount > 1 ? "s" : ""} sont joints à cette demande, dans l'ordre (index 0 à ${imageCount - 1}) : génère au moins une question par image avec la clé "image_index" correspondante. La question porte sur ce qui est VISIBLE dans l'image (schéma, diagramme, figure, légendes), sans inventer.`
+    : ""
+  const imageField = imageCount ? '"image_index": 0, ' : ""
   return `Tu es un générateur de quiz pédagogique. À partir du texte de cours suivant, génère des questions variées.
 
 Répartition demandée (adapte si le cours ne s'y prête pas, en remplaçant par des questions "single") :
@@ -39,7 +49,7 @@ Répartition demandée (adapte si le cours ne s'y prête pas, en remplaçant par
 - ${mix.trueFalse} questions "true_false" : une affirmation, vraie ou fausse
 - ${mix.written} questions "short" ou "cloze" : réponse écrite très courte (1 à 3 mots, un nombre, un sigle). Pour "cloze", la question est une phrase avec exactement un trou noté ___
 - ${mix.order} question "order" : 3 à 6 éléments à remettre dans l'ordre (étapes, chronologie, couches…)
-${passageRule}
+${passageRule}${imageRule}
 
 Règles :
 - Rédige tout dans la langue du cours
@@ -53,7 +63,7 @@ Règles :
 - Réponds UNIQUEMENT avec un objet JSON valide, sans texte avant/après, au format :
 {
   "questions": [
-    { "type": "single", "question": "...", "options": ["...", "...", "...", "..."], "answer_index": 0, "explication": "..." },
+    { ${imageField}"type": "single", "question": "...", "options": ["...", "...", "...", "..."], "answer_index": 0, "explication": "..." },
     { "type": "multiple", "question": "...", "options": ["...", "...", "...", "...", "..."], "answer_indexes": [0, 3], "explication": "..." },
     { "type": "true_false", "question": "Affirmation...", "answer": true, "explication": "..." },
     { "type": "short", "question": "...", "answers": ["...", "variante"], "explication": "..." },

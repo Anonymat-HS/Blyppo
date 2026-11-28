@@ -1,7 +1,14 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { extractText, getDocumentProxy } from "https://esm.sh/unpdf@1.6.2"
 import { authenticate, handle, HttpError, json } from "../_shared/http.ts"
-import { decodeText, extractOfficeText, OfficeError, officeFormat } from "../_shared/office.ts"
+import {
+  decodeText,
+  extractOfficeImages,
+  extractOfficeText,
+  OfficeError,
+  officeFormat,
+  type OfficeImage,
+} from "../_shared/office.ts"
 import { getPlanLimits } from "../_shared/plans.ts"
 import { claimUsage } from "../_shared/usage.ts"
 
@@ -60,6 +67,7 @@ serve((req) =>
 
     const bytes = new Uint8Array(await file.arrayBuffer())
     let texteExtrait: string
+    let images: OfficeImage[] = []
     if (isPdf) {
       try {
         const pdf = await getDocumentProxy(bytes)
@@ -76,19 +84,27 @@ serve((req) =>
         if (err.reason === "too-big") {
           throw new HttpError(413, "This file is too large once decompressed.")
         }
-        throw new HttpError(
-          422,
-          err.reason === "no-text"
-            ? "No text found in this file. It may contain images only, which is not supported yet."
-            : "This file could not be read. It may be damaged."
-        )
+        // A slide deck whose lesson is a diagram may have no usable text layer.
+        if (err.reason !== "no-text") {
+          throw new HttpError(422, "This file could not be read. It may be damaged.")
+        }
+        texteExtrait = ""
+      }
+      try {
+        images = extractOfficeImages(bytes, format)
+      } catch (err) {
+        if (!(err instanceof OfficeError)) throw err
+        if (err.reason === "too-big") {
+          throw new HttpError(413, "This file is too large once decompressed.")
+        }
+        throw new HttpError(422, "This file could not be read. It may be damaged.")
       }
     } else {
       texteExtrait = decodeText(bytes)
     }
     texteExtrait = texteExtrait.trim().slice(0, MAX_TEXT_CHARS)
 
-    if (!texteExtrait) {
+    if (!texteExtrait && !images.length) {
       throw new HttpError(
         422,
         isPdf
@@ -103,6 +119,13 @@ serve((req) =>
       .select("id, titre, created_at")
       .single()
     if (dbError) throw new Error(dbError.message)
+
+    if (images.length) {
+      const { error: imageError } = await supabase
+        .from("course_images")
+        .insert(images.map((image) => ({ course_id: course.id, ...image })))
+      if (imageError) throw new Error(imageError.message)
+    }
 
     return json({
       course,

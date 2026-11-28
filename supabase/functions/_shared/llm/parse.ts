@@ -52,7 +52,7 @@ const MAX_PASSAGE_CHARS = 2000
  * One question of any type, validated. Returns null when it is malformed, so a
  * bad entry is dropped instead of being stored.
  */
-function parseQuestion(entry: unknown): GeneratedQuizItem | null {
+function parseTypedQuestion(entry: unknown): GeneratedQuizItem | null {
   const q = (entry ?? {}) as Record<string, unknown>
   const question = text(q.question)
   const explication = text(q.explication)
@@ -99,6 +99,16 @@ function parseQuestion(entry: unknown): GeneratedQuizItem | null {
     default:
       return null
   }
+}
+
+/** Keeps the figure index only when the model sent a real, non-negative integer. */
+function parseQuestion(entry: unknown): GeneratedQuizItem | null {
+  const item = parseTypedQuestion(entry)
+  if (!item) return null
+  const index = (entry as Record<string, unknown> | null)?.image_index
+  return typeof index === "number" && Number.isInteger(index) && index >= 0
+    ? { ...item, imageIndex: index }
+    : item
 }
 
 /**

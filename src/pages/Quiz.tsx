@@ -23,7 +23,7 @@ import ScoreRing from "@/components/study/ScoreRing"
 import Confetti from "@/components/study/Confetti"
 import FeedbackDialog, { type FeedbackTarget } from "@/components/ui/FeedbackDialog"
 import QuizLengthPicker from "@/components/study/QuizLengthPicker"
-import { AnswerArea, LETTERS, PassageCard, TypeBadge, describeAnswer, describeResponse } from "@/components/study/answers"
+import { AnswerArea, ImageCard, LETTERS, PassageCard, TypeBadge, describeAnswer, describeResponse } from "@/components/study/answers"
 import { useQuizLength } from "@/hooks/useQuizLength"
 import { useT } from "@/lib/i18n"
 import type { CourseSummary, QuizQuestion } from "@/lib/types"
@@ -612,6 +612,12 @@ export default function Quiz({
       {q.passage && (
         <div className={samePassage ? "opacity-80" : "animate-rise"}>
           <PassageCard text={q.passage.text} />
+        </div>
+      )}
+
+      {q.image && (
+        <div key={`image-${q.image.id}`} className="animate-rise">
+          <ImageCard image={q.image} />
         </div>
       )}
 
