@@ -85,7 +85,7 @@ export default function OrderAnswer({
                   {item}
                 </button>
               ) : (
-                <span className="flex-1 text-sm text-white/25">{t("Tap an item below")}</span>
+                <span className="flex-1 text-sm text-white/55">{t("Tap an item below")}</span>
               )}
               {revealed && item && (right ? <CheckCircle size={18} className="text-ok shrink-0" /> : <XCircle size={18} className="text-ko shrink-0" />)}
             </li>
@@ -103,7 +103,7 @@ export default function OrderAnswer({
                 onClick={() => add(item)}
                 className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-sm font-medium text-white/85 hover:bg-white/[0.08] hover:border-white/30 transition-colors"
               >
-                <span className="hidden sm:inline text-[10px] font-bold text-white/30">{i + 1}</span>
+                <span className="hidden sm:inline text-[10px] font-bold text-white/55">{i + 1}</span>
                 {item}
               </button>
             ))}

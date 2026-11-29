@@ -143,7 +143,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
     <div className="p-6 md:p-8 max-w-2xl mx-auto">
       <button
         onClick={onBack}
-        className="flex items-center gap-1.5 text-sm mb-6 transition-colors duration-150 text-[rgba(255,255,255,0.38)] hover:text-[rgba(255,255,255,0.8)]"
+        className="flex items-center gap-1.5 text-sm mb-6 transition-colors duration-150 text-[rgba(255,255,255,0.55)] hover:text-[rgba(255,255,255,0.8)]"
       >
         <ChevronLeft size={15} />
         {t("Back to Dashboard")}
@@ -152,7 +152,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
       <h1 className="text-2xl md:text-3xl font-black text-white mb-1.5">
         {t("New quiz from your notes")}
       </h1>
-      <p className="text-sm mb-8" style={{ color: "rgba(255,255,255,0.38)" }}>
+      <p className="text-sm mb-8" style={{ color: "rgba(255,255,255,0.55)" }}>
         {t("Upload a course and Blyppo writes a quiz and a flashcard deck from it")}
       </p>
 
@@ -213,7 +213,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
                 </p>
                 <p
                   className="text-sm mt-1"
-                  style={{ color: "rgba(255,255,255,0.38)" }}
+                  style={{ color: "rgba(255,255,255,0.55)" }}
                 >
                   {t("or {browse} your files").split("{browse}").map((part, i) => (
                     <span key={i}>
@@ -240,11 +240,11 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
               </div>
               <p
                 className="text-xs text-center"
-                style={{ color: "rgba(255,255,255,0.22)" }}
+                style={{ color: "rgba(255,255,255,0.55)" }}
               >
                 {t("Max {mb} MB · text only, no scanned PDFs", { mb: maxFileMb })}
               </p>
-              <p className="text-xs text-center" style={{ color: "rgba(255,255,255,0.22)" }}>
+              <p className="text-xs text-center" style={{ color: "rgba(255,255,255,0.55)" }}>
                 {t("{plan} plan").split("{plan}").map((part, i) => (
                   <span key={i}>
                     {i > 0 && <span className="capitalize">{plan?.id ?? "free"}</span>}
@@ -278,7 +278,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
             <div className="mt-8">
               <p
                 className="text-xs font-semibold mb-3 tracking-wider"
-                style={{ color: "rgba(255,255,255,0.3)" }}
+                style={{ color: "rgba(255,255,255,0.55)" }}
               >
                 {t("RECENT COURSES")}
               </p>
@@ -293,7 +293,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
                     <p className="text-sm font-medium truncate">{course.titre}</p>
                     <p
                       className="text-xs mt-0.5"
-                      style={{ color: "rgba(255,255,255,0.3)" }}
+                      style={{ color: "rgba(255,255,255,0.55)" }}
                     >
                       {new Date(course.created_at).toLocaleDateString(locale)}
                     </p>
@@ -333,7 +333,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
               </p>
               <p
                 className="text-xs mt-0.5 truncate"
-                style={{ color: "rgba(255,255,255,0.4)" }}
+                style={{ color: "rgba(255,255,255,0.55)" }}
               >
                 {filename}
               </p>
@@ -342,7 +342,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
 
           <div className="mb-6">
             <div className="flex justify-between text-sm mb-2">
-              <span style={{ color: "rgba(255,255,255,0.4)" }}>
+              <span style={{ color: "rgba(255,255,255,0.55)" }}>
                 {uploaded ? t("Extracting text…") : t("Uploading")}
               </span>
               <span className="font-bold" style={{ color: "#C4B5FD" }}>
@@ -426,7 +426,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
             </div>
             <div>
               <p className="font-bold text-white">{t("Generating study materials...")}</p>
-              <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+              <p className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>
                 {t("This may take a few seconds")}
               </p>
             </div>
@@ -479,7 +479,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
           </h3>
           <p
             className="text-sm mb-4 truncate max-w-xs mx-auto"
-            style={{ color: "rgba(255,255,255,0.4)" }}
+            style={{ color: "rgba(255,255,255,0.55)" }}
           >
             {titre || filename}
           </p>
@@ -558,7 +558,7 @@ export default function Upload({ onBack, onNavigate }: { onBack: () => void; onN
           </h3>
           <p
             className="text-sm mb-7 max-w-xs mx-auto"
-            style={{ color: "rgba(255,255,255,0.4)" }}
+            style={{ color: "rgba(255,255,255,0.55)" }}
           >
             {errorMessage}
           </p>

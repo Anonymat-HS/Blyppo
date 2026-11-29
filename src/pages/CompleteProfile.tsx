@@ -62,7 +62,7 @@ export default function CompleteProfile({
           }}
         >
           <h1 className="text-xl font-bold text-white mb-1">{t("Complete your profile")}</h1>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("Just one more thing — what should we call you?")}
           </p>
 

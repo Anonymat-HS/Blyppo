@@ -10,7 +10,7 @@ export function BackButton({ onClick, label }: { onClick: () => void; label?: st
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 text-sm mb-6 transition-colors duration-150 text-white/40 hover:text-white/85"
+      className="inline-flex items-center gap-1.5 text-sm mb-6 transition-colors duration-150 text-white/55 hover:text-white/85"
     >
       <ChevronLeft size={15} />
       {label ?? t("Back")}
@@ -23,7 +23,7 @@ export function LoadingState({ label }: { label: string }) {
     <div className="flex items-center justify-center min-h-[60vh]" role="status">
       <div className="text-center">
         <Loader2 size={26} className="animate-spin mx-auto mb-3 text-brand" />
-        <p className="text-sm text-white/40">{label}</p>
+        <p className="text-sm text-white/55">{label}</p>
       </div>
     </div>
   )

@@ -90,7 +90,7 @@ export default function AvatarMenu({ onNavigate }: AvatarMenuProps) {
             <p className="text-sm font-medium text-white truncate leading-tight">
               {name}
             </p>
-            <p className="text-[11px] text-white/40 truncate mt-0.5">
+            <p className="text-[11px] text-white/55 truncate mt-0.5">
               {user?.email}
             </p>
           </div>

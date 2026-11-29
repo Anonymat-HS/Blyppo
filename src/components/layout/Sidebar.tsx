@@ -70,7 +70,7 @@ export default function Sidebar({
           <button
             onClick={onToggle}
             aria-label={t("Close menu")}
-            className="ml-auto lg:hidden text-white/30 hover:text-white transition-colors"
+            className="ml-auto lg:hidden text-white/55 hover:text-white transition-colors"
           >
             <X size={18} />
           </button>
@@ -117,7 +117,7 @@ export default function Sidebar({
             >
               <div
                 className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                  streak > 0 ? "bg-spark/15 text-spark" : "bg-white/5 text-white/30"
+                  streak > 0 ? "bg-spark/15 text-spark" : "bg-white/5 text-white/55"
                 }`}
               >
                 <Flame size={18} />
@@ -126,7 +126,7 @@ export default function Sidebar({
                 <p className={`text-sm font-black ${streak > 0 ? "text-spark" : "text-white/70"}`}>
                   {streak === 1 ? t("1-day streak") : t("{n}-day streak", { n: streak })}
                 </p>
-                <p className="text-[11px] text-white/35">
+                <p className="text-[11px] text-white/55">
                   {streak > 0 ? t("Study every day to grow it") : t("Answer a question to start one")}
                 </p>
               </div>

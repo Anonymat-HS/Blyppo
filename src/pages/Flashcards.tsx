@@ -193,7 +193,7 @@ export default function Flashcards({
         </button>
       </div>
       {generating && (
-        <p className="text-xs text-white/40 mt-3" role="status">
+        <p className="text-xs text-white/55 mt-3" role="status">
           {generateMsg ?? t("This takes about 10 to 20 seconds.")}
         </p>
       )}
@@ -362,7 +362,7 @@ export default function Flashcards({
           {ratings.map(({ r, label, color, bg, border }) => (
             <div key={r} className="p-3 rounded-2xl text-center" style={{ background: bg, border: `1px solid ${border}` }}>
               <p className="text-xl font-black" style={{ color }}>{counts[r]}</p>
-              <p className="text-[11px] mt-0.5 text-white/40">{t(label)}</p>
+              <p className="text-[11px] mt-0.5 text-white/55">{t(label)}</p>
             </div>
           ))}
         </div>
@@ -386,7 +386,7 @@ export default function Flashcards({
       <BackButton onClick={() => setSelectedCourse(null)} label={t("Exit")} />
 
       <div className="flex items-center justify-between mb-2">
-        <p className="text-[11px] font-semibold tracking-wider text-white/30 truncate">
+        <p className="text-[11px] font-semibold tracking-wider text-white/55 truncate">
           {selectedCourse.titre.toUpperCase()}
         </p>
         <span className="text-sm text-white/45">
@@ -419,7 +419,7 @@ export default function Flashcards({
             <span className="absolute top-4 left-5 text-[11px] font-bold tracking-widest text-brand-soft/70">{t("QUESTION")}</span>
             <Layers size={18} className="absolute top-4 right-5 text-white/15" />
             <p className="text-xl md:text-2xl font-bold text-white leading-snug">{card.recto}</p>
-            <p className="absolute bottom-5 text-xs text-white/25">{t("Tap or press Space to flip")}</p>
+            <p className="absolute bottom-5 text-xs text-white/55">{t("Tap or press Space to flip")}</p>
           </div>
           <div className="kz-face kz-face-back rounded-3xl p-8 flex flex-col items-center justify-center text-center bg-gradient-to-br from-brand/25 to-[#16161D] border border-brand/35 shadow-[0_20px_60px_rgba(124,92,255,0.18)]">
             <span className="absolute top-4 left-5 text-[11px] font-bold tracking-widest text-spark">{t("ANSWER")}</span>
@@ -429,7 +429,7 @@ export default function Flashcards({
         </div>
       </div>
 
-      <p className="text-center text-xs mb-4 text-white/30">
+      <p className="text-center text-xs mb-4 text-white/55">
         {flipped ? t("How well did you know it?") : t("Think of the answer, then flip the card")}
       </p>
 
@@ -447,7 +447,7 @@ export default function Flashcards({
             className="relative flex flex-col items-center gap-0.5 py-3 sm:py-4 rounded-2xl transition-all duration-150 active:scale-95 min-h-[64px] hover:-translate-y-0.5"
             style={{ background: bg, border: `1px solid ${border}` }}
           >
-            <span className="hidden sm:block absolute top-1.5 right-2 text-[10px] font-bold text-white/25">{i + 1}</span>
+            <span className="hidden sm:block absolute top-1.5 right-2 text-[10px] font-bold text-white/55">{i + 1}</span>
             <span className="text-sm font-bold" style={{ color }}>{t(label)}</span>
             <span className="text-[11px]" style={{ color: color + "A0" }}>
               {formatInterval(nextIntervalDays(r, intervals[card.id] ?? 0), lang)}
@@ -460,7 +460,7 @@ export default function Flashcards({
         <div className="flex justify-center mt-4">
           <button
             onClick={() => setReporting(true)}
-            className="inline-flex items-center gap-1 text-xs transition-colors duration-150 text-white/30 hover:text-white/70"
+            className="inline-flex items-center gap-1 text-xs transition-colors duration-150 text-white/55 hover:text-white/70"
           >
             <Flag size={12} />
             {t("Report this card")}
@@ -479,7 +479,7 @@ export default function Flashcards({
         <div className="flex justify-center mt-4">
           <button
             onClick={handlePrevious}
-            className="inline-flex items-center gap-1 text-xs transition-colors duration-150 text-white/30 hover:text-white/65"
+            className="inline-flex items-center gap-1 text-xs transition-colors duration-150 text-white/55 hover:text-white/65"
           >
             <ChevronLeft size={13} />
             {t("Previous card")}

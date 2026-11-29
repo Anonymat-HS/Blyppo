@@ -137,7 +137,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
       <div className="p-6 md:p-8 max-w-5xl mx-auto flex items-center justify-center" style={{ minHeight: "60vh" }}>
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto" style={{ borderColor: "#7C5CFF", borderTopColor: "transparent" }} />
-          <p className="text-sm" style={{ color: "rgba(255,255,255,0.38)" }}>{t("Loading profile…")}</p>
+          <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>{t("Loading profile…")}</p>
         </div>
       </div>
     )
@@ -149,7 +149,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
       <div className="flex items-center gap-3 mb-6">
         <button
           onClick={onBack}
-          className="p-2 rounded-xl transition-colors text-[rgba(255,255,255,0.4)] hover:bg-[rgba(255,255,255,0.06)] hover:text-[rgba(255,255,255,0.9)]"
+          className="p-2 rounded-xl transition-colors text-[rgba(255,255,255,0.55)] hover:bg-[rgba(255,255,255,0.06)] hover:text-[rgba(255,255,255,0.9)]"
         >
           <ArrowLeft size={18} />
         </button>
@@ -236,15 +236,15 @@ export default function Profile({ onBack }: { onBack: () => void }) {
                 }}
                 aria-label={t("Edit name")}
                 title={t("Edit name")}
-                className="shrink-0 p-1 rounded-md text-white/30 hover:text-white hover:bg-white/5 transition-colors"
+                className="shrink-0 p-1 rounded-md text-white/55 hover:text-white hover:bg-white/5 transition-colors"
               >
                 <Pencil size={13} />
               </button>
             </div>
           )}
           {nameError && <p className="text-xs mt-1 text-[#FCA5A5]">{nameError}</p>}
-          <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>{email}</p>
-          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.25)" }}>
+          <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>{email}</p>
+          <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("Member since {date}", { date: createdDate })}
           </p>
           {avatarError && (
@@ -273,13 +273,13 @@ export default function Profile({ onBack }: { onBack: () => void }) {
           >
             <div className="flex items-center gap-1.5 mb-2">
               <Icon size={13} style={{ color }} />
-              <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.35)" }}>
+              <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.55)" }}>
                 {t(label)}
               </p>
             </div>
             <p className="text-2xl font-black" style={{ color }}>{value}</p>
             {label === "Avg score" && (
-              <p className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.25)" }}>
+              <p className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.55)" }}>
                 {t("Across all courses")}
               </p>
             )}
@@ -299,14 +299,14 @@ export default function Profile({ onBack }: { onBack: () => void }) {
           <Target size={14} style={{ color: "#4ADE80" }} />
           <h2 className="font-bold text-white">{t("Average Score")}</h2>
         </div>
-        <p className="text-xs mb-4" style={{ color: "rgba(255,255,255,0.38)" }}>
+        <p className="text-xs mb-4" style={{ color: "rgba(255,255,255,0.55)" }}>
           {t("Latest answer to each question")}
         </p>
         <div className="flex items-end gap-3">
           <span className="text-4xl font-black" style={{ color: "#4ADE80" }}>
             {avgScore}%
           </span>
-          <span className="text-sm mb-1" style={{ color: "rgba(255,255,255,0.3)" }}>
+          <span className="text-sm mb-1" style={{ color: "rgba(255,255,255,0.55)" }}>
             {answeredCount > 0
               ? answeredCount === 1
                 ? t("based on {n} question", { n: answeredCount })
@@ -338,7 +338,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
       >
         <h2 className="font-bold text-white mb-4">{t("Course Progress")}</h2>
         {courseStats.length === 0 ? (
-          <p className="text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>
+          <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
             <Upload size={14} className="inline mr-1" />
             {t("Upload your first course to get started.")}
           </p>
@@ -366,7 +366,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
                     }}
                   />
                 </div>
-                <p className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.25)" }}>
+                <p className="text-[11px] mt-1" style={{ color: "rgba(255,255,255,0.55)" }}>
                   {t("{x}/{y} correct", { x: c.correctCount, y: c.quizCount })}
                 </p>
               </div>

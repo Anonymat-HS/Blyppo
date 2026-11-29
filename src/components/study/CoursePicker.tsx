@@ -38,7 +38,7 @@ export default function CoursePicker<T extends CourseSummary>({
         </div>
         <div>
           <h1 className="text-xl font-black text-white">{title}</h1>
-          <p className="text-sm text-white/40">{subtitle}</p>
+          <p className="text-sm text-white/55">{subtitle}</p>
         </div>
       </div>
 
@@ -57,11 +57,11 @@ export default function CoursePicker<T extends CourseSummary>({
               <CourseBadge id={course.id} title={course.titre} />
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm text-white truncate">{course.titre}</p>
-                <p className={`text-xs mt-0.5 ${n > 0 ? "text-white/40" : "text-spark/80"}`}>
+                <p className={`text-xs mt-0.5 ${n > 0 ? "text-white/55" : "text-spark/80"}`}>
                   {n > 0 ? countLabel(n) : emptyLabel}
                 </p>
               </div>
-              <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 bg-white/5 text-white/40 group-hover:bg-brand group-hover:text-white">
+              <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 bg-white/5 text-white/55 group-hover:bg-brand group-hover:text-white">
                 <ArrowRight size={16} />
               </span>
             </button>

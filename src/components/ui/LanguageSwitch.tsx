@@ -18,7 +18,7 @@ export default function LanguageSwitch({ className = "" }: { className?: string 
           aria-checked={lang === l}
           onClick={() => setLang(l)}
           className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
-            lang === l ? "bg-white/15 text-white" : "text-white/40 hover:text-white/80"
+            lang === l ? "bg-white/15 text-white" : "text-white/55 hover:text-white/80"
           }`}
         >
           {LABELS[l]}

@@ -282,7 +282,7 @@ export default function Quiz({
             </div>
             <div>
               <h1 className="text-xl font-black text-white">{t("Mix several courses")}</h1>
-              <p className="text-sm text-white/40">{t("One quiz with questions from every course you tick.")}</p>
+              <p className="text-sm text-white/55">{t("One quiz with questions from every course you tick.")}</p>
             </div>
           </div>
           <div className="mb-5">
@@ -304,7 +304,7 @@ export default function Quiz({
                   <CourseBadge id={course.id} title={course.titre} />
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm text-white truncate">{course.titre}</p>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-white/55">
                       {course.quiz_count === 1
                         ? t("{n} question", { n: course.quiz_count })
                         : t("{n} questions", { n: course.quiz_count })}
@@ -410,18 +410,18 @@ export default function Quiz({
           {rating.label} <span aria-hidden="true">{rating.emoji}</span>
         </h2>
         <p className="text-white/45 mb-1">{rating.line}</p>
-        <p className="text-sm text-white/30 mb-8">{selectedCourse.titre}</p>
+        <p className="text-sm text-white/55 mb-8">{selectedCourse.titre}</p>
 
         {saveFailed && <SaveWarning message={t(SAVE_WARNING)} />}
 
         <div className="grid grid-cols-2 gap-3 w-full max-w-xs mb-10">
           <div className="p-3.5 rounded-2xl bg-ok/10 border border-ok/20">
             <p className="text-2xl font-black text-ok">{score}</p>
-            <p className="text-xs text-white/40">{t("Correct")}</p>
+            <p className="text-xs text-white/55">{t("Correct")}</p>
           </div>
           <div className="p-3.5 rounded-2xl bg-ko/10 border border-ko/20">
             <p className="text-2xl font-black text-ko">{total - score}</p>
-            <p className="text-xs text-white/40">{t("Missed")}</p>
+            <p className="text-xs text-white/55">{t("Missed")}</p>
           </div>
         </div>
 
@@ -482,7 +482,7 @@ export default function Quiz({
               </button>
             </div>
             {generating && (
-              <p className="text-xs text-white/40 mt-3" role="status">
+              <p className="text-xs text-white/55 mt-3" role="status">
                 {generateMsg ?? t("This takes about 10 to 20 seconds.")}
               </p>
             )}
@@ -516,7 +516,7 @@ export default function Quiz({
                       onClick={() => setReporting({ kind: "question", id: question.id, text: question.question })}
                       aria-label={t("Report this question")}
                       title={t("Report this question")}
-                      className="shrink-0 p-1 rounded-lg text-white/30 hover:text-white/80 hover:bg-white/5 transition-colors"
+                      className="shrink-0 p-1 rounded-lg text-white/55 hover:text-white/80 hover:bg-white/5 transition-colors"
                     >
                       <Flag size={13} />
                     </button>
@@ -558,7 +558,7 @@ export default function Quiz({
       <div className="flex items-center justify-between gap-3 mb-5">
         <button
           onClick={() => setSelectedCourse(null)}
-          className="inline-flex items-center gap-1.5 text-sm transition-colors duration-150 text-white/40 hover:text-white/85"
+          className="inline-flex items-center gap-1.5 text-sm transition-colors duration-150 text-white/55 hover:text-white/85"
         >
           <ChevronLeft size={15} />
           {t("Exit")}
@@ -572,7 +572,7 @@ export default function Quiz({
         </div>
       </div>
 
-      <p className="text-[11px] font-semibold tracking-wider text-white/30 truncate">
+      <p className="text-[11px] font-semibold tracking-wider text-white/55 truncate">
         {(isMixed ? courseTitle(q.course_id) || selectedCourse.titre : selectedCourse.titre).toUpperCase()}
       </p>
       <p className="text-sm text-white/55 mb-3">
@@ -647,7 +647,7 @@ export default function Quiz({
             </p>
             <button
               onClick={() => setReporting({ kind: "question", id: q.id, text: q.question })}
-              className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-white/35 hover:text-white/80 transition-colors"
+              className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-white/55 hover:text-white/80 transition-colors"
             >
               <Flag size={12} />
               {t("Report")}
@@ -665,7 +665,7 @@ export default function Quiz({
         </button>
       )}
       {!revealed && type === "single" && (
-        <p className="hidden sm:block text-center text-xs text-white/25">{t("Press 1-4 or A-D to answer")}</p>
+        <p className="hidden sm:block text-center text-xs text-white/55">{t("Press 1-4 or A-D to answer")}</p>
       )}
       {reporting && <FeedbackDialog target={reporting} onClose={() => setReporting(null)} />}
     </div>

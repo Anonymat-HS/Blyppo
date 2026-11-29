@@ -36,7 +36,7 @@ export default function ScoreRing({ pct, color, size = 148 }: { pct: number; col
         <span className="text-4xl font-black" style={{ color }}>
           {pct}%
         </span>
-        <span className="text-[11px] font-semibold tracking-wider text-white/35">{t("SCORE")}</span>
+        <span className="text-[11px] font-semibold tracking-wider text-white/55">{t("SCORE")}</span>
       </div>
     </div>
   )

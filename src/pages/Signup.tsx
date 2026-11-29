@@ -106,7 +106,7 @@ export default function Signup({
           }}
         >
           <h1 className="text-xl font-bold text-white mb-1">{t("Create your account")}</h1>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.38)" }}>
+          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("Start learning smarter in seconds")}
           </p>
 
@@ -173,7 +173,7 @@ export default function Signup({
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? t("Hide password") : t("Show password")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors text-[rgba(255,255,255,0.3)] hover:text-[rgba(255,255,255,0.7)]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors text-[rgba(255,255,255,0.55)] hover:text-[rgba(255,255,255,0.7)]"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -200,7 +200,7 @@ export default function Signup({
           </form>
         </div>
 
-        <p className="text-center text-sm mt-5" style={{ color: "rgba(255,255,255,0.35)" }}>
+        <p className="text-center text-sm mt-5" style={{ color: "rgba(255,255,255,0.55)" }}>
           {t("Already have an account?")}{" "}
           <button
             onClick={onSwitchToLogin}
