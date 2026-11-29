@@ -3,26 +3,22 @@ import { createClient, type SupabaseClient, type User } from "https://esm.sh/@su
 const ALLOWED_HEADERS = "authorization, x-client-info, apikey, content-type"
 
 /**
- * CORS headers for a request. ALLOWED_ORIGINS is a comma-separated list of
- * app origins (e.g. "https://blyppo.vercel.app,http://localhost:8443").
- * When it is not set every origin is accepted, which is only meant for development.
+ * CORS headers for a request. ALLOWED_ORIGINS is a required comma-separated
+ * list of app origins (e.g. "https://blyppo.vercel.app,http://localhost:8443").
+ * Failing closed avoids a wildcard that would let any site call the functions.
  */
 function corsHeaders(req: Request): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
     .split(",")
     .map((o) => o.trim().replace(/\/$/, ""))
     .filter(Boolean)
+  if (!allowed.length) throw new HttpError(500, "ALLOWED_ORIGINS is not configured")
+
   const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": ALLOWED_HEADERS,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
   }
-
-  if (!allowed.length) {
-    headers["Access-Control-Allow-Origin"] = "*"
-    return headers
-  }
-
-  headers["Vary"] = "Origin"
   const origin = req.headers.get("Origin") ?? ""
   // A browser on another site gets no Allow-Origin header and blocks the response
   if (allowed.includes(origin)) headers["Access-Control-Allow-Origin"] = origin
@@ -83,14 +79,15 @@ export async function handle(
   req: Request,
   handler: (req: Request) => Promise<Response>
 ): Promise<Response> {
-  const cors = corsHeaders(req)
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors })
-
+  let cors: Record<string, string>
   let res: Response
   try {
+    cors = corsHeaders(req)
+    if (req.method === "OPTIONS") return new Response("ok", { headers: cors })
     if (req.method !== "POST") throw new HttpError(405, "Method not allowed")
     res = await handler(req)
   } catch (err) {
+    cors = { "Vary": "Origin" }
     res = errorResponse(err)
   }
   for (const [name, value] of Object.entries(cors)) res.headers.set(name, value)

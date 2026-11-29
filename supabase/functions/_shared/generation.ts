@@ -34,8 +34,18 @@ export async function loadCourseText(
 /** Figures of the caller's course, capped at what the vision model accepts. */
 export async function loadCourseImages(
   supabase: SupabaseClient,
+  userId: string,
   courseId: string
 ): Promise<CourseImage[]> {
+  // The service role bypasses RLS: check ownership here too, not only in the caller.
+  const { data: course, error: courseError } = await supabase
+    .from("courses")
+    .select("id")
+    .eq("id", courseId)
+    .eq("user_id", userId)
+    .maybeSingle()
+  if (courseError || !course) throw new HttpError(404, "Course not found")
+
   const { data, error } = await supabase
     .from("course_images")
     .select("id, mime, data")

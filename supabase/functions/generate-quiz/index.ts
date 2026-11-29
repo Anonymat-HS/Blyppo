@@ -20,7 +20,7 @@ serve((req) =>
     )
 
     const courseText = await loadCourseText(supabase, user.id, courseId)
-    const images = await loadCourseImages(supabase, courseId)
+    const images = await loadCourseImages(supabase, user.id, courseId)
 
     // { more: true } asks for a new set of questions, different from the existing ones
     if (body.more === true) {

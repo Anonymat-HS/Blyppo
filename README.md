@@ -242,7 +242,7 @@ CI runs typecheck, lint, tests and build on every pull request.
 | `GEMINI_API_KEY` | Gemini API key (when using Gemini) |
 | `OLLAMA_URL` | Ollama endpoint (when using Ollama) |
 | `LLM_MAX_INPUT_WORDS` | Optional. Words of course text sent to the LLM (default 2200) |
-| `ALLOWED_ORIGINS` | Comma-separated app origins allowed to call the functions (e.g. `https://blyppo.vercel.app,http://localhost:8443`). Unset = any origin, for development only |
+| `ALLOWED_ORIGINS` | Required comma-separated app origins allowed to call the functions (e.g. `https://blyppo.vercel.app,http://localhost:8443`). Unset = the functions refuse requests instead of allowing every origin |
 
 ## Reading reports and feedback
 
