@@ -10,6 +10,7 @@ import {
   type OfficeImage,
 } from "../_shared/office.ts"
 import { getPlanLimits } from "../_shared/plans.ts"
+import { hasSignature } from "../_shared/format.ts"
 import { claimUsage } from "../_shared/usage.ts"
 
 const MAX_TITLE_CHARS = 200
@@ -66,6 +67,9 @@ serve((req) =>
     )
 
     const bytes = new Uint8Array(await file.arrayBuffer())
+    if (!hasSignature(bytes, isPdf ? "pdf" : format ? "zip" : "text")) {
+      throw new HttpError(415, "The file content does not match its extension.")
+    }
     let texteExtrait: string
     let images: OfficeImage[] = []
     if (isPdf) {
