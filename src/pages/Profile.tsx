@@ -207,7 +207,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
                 aria-label={t("Full name")}
                 maxLength={80}
                 autoFocus
-                className="px-3 py-1.5 rounded-lg text-sm text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50"
+                className="min-w-0 w-full px-3 py-1.5 rounded-lg text-sm text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50"
               />
               <button
                 type="submit"
