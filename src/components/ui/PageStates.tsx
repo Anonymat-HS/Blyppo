@@ -10,7 +10,7 @@ export function BackButton({ onClick, label }: { onClick: () => void; label?: st
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 text-sm mb-6 transition-colors duration-150 text-white/55 hover:text-white/85"
+      className="inline-flex items-center gap-1.5 py-3 text-sm mb-6 transition-colors duration-150 text-white/55 hover:text-white/85"
     >
       <ChevronLeft size={15} />
       {label ?? t("Back")}

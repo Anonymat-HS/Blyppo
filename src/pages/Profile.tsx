@@ -149,7 +149,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
       <div className="flex items-center gap-3 mb-6">
         <button
           onClick={onBack}
-          className="p-2 rounded-xl transition-colors text-[rgba(255,255,255,0.55)] hover:bg-[rgba(255,255,255,0.06)] hover:text-[rgba(255,255,255,0.9)]"
+          className="w-11 h-11 flex items-center justify-center rounded-xl transition-colors text-[rgba(255,255,255,0.55)] hover:bg-[rgba(255,255,255,0.06)] hover:text-[rgba(255,255,255,0.9)]"
         >
           <ArrowLeft size={18} />
         </button>
@@ -236,7 +236,7 @@ export default function Profile({ onBack }: { onBack: () => void }) {
                 }}
                 aria-label={t("Edit name")}
                 title={t("Edit name")}
-                className="shrink-0 p-1 rounded-md text-white/55 hover:text-white hover:bg-white/5 transition-colors"
+                className="shrink-0 w-11 h-11 flex items-center justify-center rounded-md text-white/55 hover:text-white hover:bg-white/5 transition-colors"
               >
                 <Pencil size={13} />
               </button>
