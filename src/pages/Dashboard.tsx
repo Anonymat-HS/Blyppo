@@ -144,7 +144,7 @@ export default function Dashboard({
           <h1 className="text-2xl md:text-3xl font-black text-white">
             {greeting} 👋
           </h1>
-          <p className="mt-1 text-sm" style={{ color: "rgba(255,255,255,0.38)" }}>
+          <p className="mt-1 text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
             {today}
           </p>
         </div>
@@ -194,7 +194,7 @@ export default function Dashboard({
               </div>
               <div className="min-w-0">
                 <p className="text-2xl font-black leading-none text-white">{value}</p>
-                <p className="text-[10px] sm:text-[11px] font-semibold mt-1 uppercase tracking-wider text-white/35 truncate">{t(label)}</p>
+                <p className="text-[10px] sm:text-[11px] font-semibold mt-1 uppercase tracking-wider text-white/55 truncate">{t(label)}</p>
               </div>
             </div>
           ))}
@@ -261,14 +261,14 @@ export default function Dashboard({
               {courses.length > 1 && (
                 <div className="flex items-center gap-2">
                   <div className="relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/55" />
                     <input
                       type="search"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={t("Search courses")}
                       aria-label={t("Search courses")}
-                      className="w-44 sm:w-56 pl-8 pr-3 py-1.5 rounded-lg text-sm text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/30"
+                      className="w-44 sm:w-56 pl-8 pr-3 py-1.5 rounded-lg text-sm text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/55"
                     />
                   </div>
                   <select
@@ -285,7 +285,7 @@ export default function Dashboard({
             </div>
 
             {visibleCourses.length === 0 && (
-              <p className="text-sm text-white/40">{t("No course matches \"{query}\".", { query: query.trim() })}</p>
+              <p className="text-sm text-white/55">{t("No course matches \"{query}\".", { query: query.trim() })}</p>
             )}
 
             <div className="grid md:grid-cols-2 gap-4">
@@ -309,7 +309,7 @@ export default function Dashboard({
                           </h3>
                           <p
                             className="text-xs mt-0.5"
-                            style={{ color: "rgba(255,255,255,0.38)" }}
+                            style={{ color: "rgba(255,255,255,0.55)" }}
                           >
                             {new Date(course.created_at).toLocaleDateString(locale)}
                           </p>
@@ -338,7 +338,7 @@ export default function Dashboard({
                           onClick={() => setConfirmingDelete(course.id)}
                           aria-label={t("Delete {course}", { course: course.titre })}
                           title={t("Delete course")}
-                          className="shrink-0 p-1.5 rounded-lg text-white/25 hover:text-[#FCA5A5] hover:bg-red-500/10 transition-colors"
+                          className="shrink-0 p-1.5 rounded-lg text-white/55 hover:text-[#FCA5A5] hover:bg-red-500/10 transition-colors"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -353,7 +353,7 @@ export default function Dashboard({
 
                     <div
                       className="flex items-center gap-3 text-xs flex-wrap"
-                      style={{ color: "rgba(255,255,255,0.28)" }}
+                      style={{ color: "rgba(255,255,255,0.55)" }}
                     >
                       {needsQuiz && !isRetryingQuiz ? (
                         <button
@@ -369,7 +369,7 @@ export default function Dashboard({
                           {t("Generating quiz...")}
                         </span>
                       ) : (
-                        <span style={{ color: "rgba(255,255,255,0.4)" }}>
+                        <span style={{ color: "rgba(255,255,255,0.55)" }}>
                           {course.quiz_count === 1 ? t("{n} question", { n: course.quiz_count }) : t("{n} questions", { n: course.quiz_count })}
                         </span>
                       )}
@@ -390,7 +390,7 @@ export default function Dashboard({
                           {t("Generating flashcards...")}
                         </span>
                       ) : (
-                        <span style={{ color: "rgba(255,255,255,0.4)" }}>
+                        <span style={{ color: "rgba(255,255,255,0.55)" }}>
                           {course.flashcard_count === 1 ? t("{n} flashcard", { n: course.flashcard_count }) : t("{n} flashcards", { n: course.flashcard_count })}
                         </span>
                       )}

@@ -91,8 +91,8 @@ export default function ChoiceAnswer({
               tile = "bg-ko/10 border-ko/45 text-[#FECACA] animate-shake"
               badge = { background: "#EF4444", color: "#fff", borderColor: "#EF4444" }
             } else {
-              tile = "bg-transparent border-white/[0.05] text-white/30"
-              badge = { color: "rgba(255,255,255,0.3)", borderColor: "rgba(255,255,255,0.1)" }
+              tile = "bg-transparent border-white/[0.05] text-white/55"
+              badge = { color: "rgba(255,255,255,0.55)", borderColor: "rgba(255,255,255,0.1)" }
             }
           }
 
@@ -116,7 +116,7 @@ export default function ChoiceAnswer({
                 </span>
               )}
               <span className={trueFalse ? "" : "font-medium flex-1"}>{label(option)}</span>
-              {multiple && !revealed && (isPicked ? <CheckSquare size={19} className="shrink-0 text-brand-soft" /> : <Square size={19} className="shrink-0 text-white/25" />)}
+              {multiple && !revealed && (isPicked ? <CheckSquare size={19} className="shrink-0 text-brand-soft" /> : <Square size={19} className="shrink-0 text-white/55" />)}
               {revealed && isRight && <CheckCircle size={19} className="shrink-0 text-ok" />}
               {revealed && isPicked && !isRight && <XCircle size={19} className="shrink-0 text-ko" />}
             </button>

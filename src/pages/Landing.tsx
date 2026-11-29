@@ -117,7 +117,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
             </a>
           </div>
 
-          <p className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
+          <p className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("No credit card required · Free during beta")}
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 className="col-span-1 rounded-xl p-4 hidden md:block"
                 style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
               >
-                <p className="text-[10px] font-semibold mb-3" style={{ color: "rgba(255,255,255,0.3)", letterSpacing: "0.08em" }}>
+                <p className="text-[10px] font-semibold mb-3" style={{ color: "rgba(255,255,255,0.55)", letterSpacing: "0.08em" }}>
                   {t("MY COURSES")}
                 </p>
                 {[
@@ -174,10 +174,10 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[10px] font-semibold" style={{ color: "rgba(255,255,255,0.3)", letterSpacing: "0.08em" }}>
+                  <p className="text-[10px] font-semibold" style={{ color: "rgba(255,255,255,0.55)", letterSpacing: "0.08em" }}>
                     {t("AI-GENERATED QUIZ · ALGORITHMS")}
                   </p>
-                  <span className="text-[10px]" style={{ color: "rgba(255,255,255,0.25)" }}>
+                  <span className="text-[10px]" style={{ color: "rgba(255,255,255,0.55)" }}>
                     3 / 5
                   </span>
                 </div>
@@ -200,7 +200,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                       style={
                         correct
                           ? { background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.25)", color: "#86EFAC" }
-                          : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.4)" }
+                          : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.55)" }
                       }
                     >
                       {correct && <CheckCircle size={11} className="shrink-0" />}
@@ -234,7 +234,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight mb-3">
             {t("How it works")}
           </h2>
-          <p className="text-base sm:text-lg" style={{ color: "rgba(255,255,255,0.38)" }}>
+          <p className="text-base sm:text-lg" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("From raw notes to exam-ready in three steps")}
           </p>
         </div>
@@ -284,7 +284,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
               <h3 className="text-base font-bold mb-2">{t(title)}</h3>
               <p
                 className="text-sm leading-relaxed"
-                style={{ color: "rgba(255,255,255,0.4)" }}
+                style={{ color: "rgba(255,255,255,0.55)" }}
               >
                 {t(desc)}
               </p>
@@ -299,7 +299,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight mb-3">
             {t("Why a quiz beats re-reading")}
           </h2>
-          <p className="text-base sm:text-lg max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.38)" }}>
+          <p className="text-base sm:text-lg max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("Highlighting feels productive, but memory is built by pulling answers out of your head. That is exactly what a quiz does.")}
           </p>
         </div>
@@ -332,7 +332,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
                 <Icon size={18} style={{ color }} />
               </div>
               <h3 className="text-base font-bold mb-2">{t(title)}</h3>
-              <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.4)" }}>{t(desc)}</p>
+              <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>{t(desc)}</p>
             </div>
           ))}
         </div>
@@ -397,7 +397,7 @@ export default function Landing({ onEnter }: { onEnter: () => void }) {
           <Logo size="md" byline />
           <CompanyBadge label="Designed and built by" />
           <p className="text-sm text-white/45">{t("Blyppo is pronounced “blip-oh”, like the sound of a right answer.")}</p>
-          <p className="text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>
+          <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("© 2026 Blyppo, a product of H.S. All rights reserved.")}
           </p>
         </div>

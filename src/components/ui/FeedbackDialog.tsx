@@ -110,7 +110,7 @@ export default function FeedbackDialog({ target, onClose }: { target: FeedbackTa
                 : t("A bug, an idea, something you love: it goes straight to the H.S team.")}
             </p>
           </div>
-          <button onClick={onClose} aria-label={t("Close")} className="p-1 rounded-lg text-white/40 hover:text-white hover:bg-white/5">
+          <button onClick={onClose} aria-label={t("Close")} className="p-1 rounded-lg text-white/55 hover:text-white hover:bg-white/5">
             <X size={18} />
           </button>
         </div>
@@ -188,7 +188,7 @@ export default function FeedbackDialog({ target, onClose }: { target: FeedbackTa
                 onChange={(e) => setMessage(e.target.value.slice(0, 2000))}
                 rows={isReport ? 3 : 5}
                 placeholder={isReport ? t("e.g. the right answer is…") : t("What should we improve?")}
-                className="mt-1.5 w-full px-3.5 py-2.5 rounded-xl text-sm text-white outline-none resize-none bg-white/5 border border-white/10 focus:border-brand/50 placeholder:text-white/25"
+                className="mt-1.5 w-full px-3.5 py-2.5 rounded-xl text-sm text-white outline-none resize-none bg-white/5 border border-white/10 focus:border-brand/50 placeholder:text-white/55"
               />
             </label>
 

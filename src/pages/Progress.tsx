@@ -153,7 +153,7 @@ export default function Progress() {
       <div className="p-6 md:p-8 max-w-5xl mx-auto flex items-center justify-center" style={{ minHeight: "60vh" }}>
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mx-auto" style={{ borderColor: "#7C5CFF", borderTopColor: "transparent" }} />
-          <p className="text-sm" style={{ color: "rgba(255,255,255,0.38)" }}>{t("Loading progress…")}</p>
+          <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>{t("Loading progress…")}</p>
         </div>
       </div>
     )
@@ -163,7 +163,7 @@ export default function Progress() {
     return (
       <div className="p-6 md:p-8 max-w-5xl mx-auto">
         <h1 className="text-2xl md:text-3xl font-black text-white mb-1.5">{t("Progress")}</h1>
-        <p className="text-sm mb-8" style={{ color: "rgba(255,255,255,0.38)" }}>
+        <p className="text-sm mb-8" style={{ color: "rgba(255,255,255,0.55)" }}>
           {t("Your learning journey at a glance")}
         </p>
         <div
@@ -175,7 +175,7 @@ export default function Progress() {
         >
           <Brain size={40} className="mx-auto mb-3" style={{ color: "rgba(124,92,255,0.4)" }} />
           <p className="font-bold text-sm text-white mb-1">{t("No progress yet")}</p>
-          <p className="text-xs mb-4" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <p className="text-xs mb-4" style={{ color: "rgba(255,255,255,0.55)" }}>
             {t("Complete your first quiz to see your progress here.")}
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function Progress() {
       <h1 className="text-2xl md:text-3xl font-black text-white mb-1.5">
         {t("Progress")}
       </h1>
-      <p className="text-sm mb-8" style={{ color: "rgba(255,255,255,0.38)" }}>
+      <p className="text-sm mb-8" style={{ color: "rgba(255,255,255,0.55)" }}>
         {t("Your learning journey at a glance")}
       </p>
 
@@ -241,7 +241,7 @@ export default function Progress() {
               <Icon size={13} style={{ color }} />
               <p
                 className="text-[11px] font-semibold tracking-wider"
-                style={{ color: "rgba(255,255,255,0.35)" }}
+                style={{ color: "rgba(255,255,255,0.55)" }}
               >
                 {t(label).toUpperCase()}
               </p>
@@ -251,7 +251,7 @@ export default function Progress() {
             </p>
             <p
               className="text-[11px] mt-1"
-              style={{ color: "rgba(255,255,255,0.25)" }}
+              style={{ color: "rgba(255,255,255,0.55)" }}
             >
               {sub}
             </p>
@@ -271,7 +271,7 @@ export default function Progress() {
           <h2 className="font-bold text-white mb-0.5">{t("Quiz Scores Over Time")}</h2>
           <p
             className="text-xs mb-6"
-            style={{ color: "rgba(255,255,255,0.38)" }}
+            style={{ color: "rgba(255,255,255,0.55)" }}
           >
             {t("Average score of the quizzes finished each day")}
           </p>
@@ -334,7 +334,7 @@ export default function Progress() {
             <h2 className="font-bold text-white mb-0.5">{t("Score by Course")}</h2>
             <p
               className="text-xs mb-6"
-              style={{ color: "rgba(255,255,255,0.38)" }}
+              style={{ color: "rgba(255,255,255,0.55)" }}
             >
               {t("Questions currently answered correctly")}
             </p>
@@ -377,7 +377,7 @@ export default function Progress() {
         >
           <h2 className="font-bold text-white mb-5">{t("Course Breakdown")}</h2>
           {breakdown.length === 0 ? (
-            <p className="text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>
+            <p className="text-sm" style={{ color: "rgba(255,255,255,0.55)" }}>
               {t("No courses yet. Upload material to get started.")}
             </p>
           ) : (
@@ -397,7 +397,7 @@ export default function Progress() {
                         </span>
                         <p
                           className="text-[11px]"
-                          style={{ color: "rgba(255,255,255,0.3)" }}
+                          style={{ color: "rgba(255,255,255,0.55)" }}
                         >
                           {t("{n} questions · {m} flashcards", { n: c.quizCount, m: c.flashcardCount })}
                         </p>
@@ -468,7 +468,7 @@ export default function Progress() {
             </div>
           </div>
           <div className="flex items-center gap-2 mt-3">
-            <span className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <span className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>
               {t("Less")}
             </span>
             {[0.07, 0.22, 0.4, 0.9].map((o) => (
@@ -478,7 +478,7 @@ export default function Progress() {
                 style={{ background: `rgba(124,92,255,${o})` }}
               />
             ))}
-            <span className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <span className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>
               {t("More")}
             </span>
           </div>

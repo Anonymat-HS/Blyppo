@@ -28,7 +28,7 @@ export default function DeleteAccount() {
   return (
     <div className="p-6 rounded-2xl mt-6 bg-red-500/[0.04] border border-red-500/20">
       <h2 className="font-bold text-white mb-1">{t("Delete account")}</h2>
-      <p className="text-xs mb-4 text-white/40">
+      <p className="text-xs mb-4 text-white/55">
         {t("Permanently deletes your account, courses, quizzes, flashcards and progress. This cannot be undone.")}
       </p>
 
