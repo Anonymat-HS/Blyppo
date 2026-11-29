@@ -195,6 +195,9 @@ npm run dev            # http://localhost:8443
 3. Deploy the Edge Functions with the CLI (they import `_shared/`, which the dashboard editor cannot bundle):
    ```bash
    supabase functions deploy extract-course generate-quiz generate-flashcards delete-account --project-ref <ref>
+   # Webhooks have no user JWT, so this one must be deployed without JWT verification.
+   # Its shared secret is checked inside the function instead.
+   supabase functions deploy notify-feedback --no-verify-jwt --project-ref <ref>
    ```
 4. Set the secrets:
    ```bash
@@ -243,13 +246,31 @@ CI runs typecheck, lint, tests and build on every pull request.
 | `OLLAMA_URL` | Ollama endpoint (when using Ollama) |
 | `LLM_MAX_INPUT_WORDS` | Optional. Words of course text sent to the LLM (default 2200) |
 | `ALLOWED_ORIGINS` | Required comma-separated app origins allowed to call the functions (e.g. `https://blyppo.vercel.app,http://localhost:8443`). Unset = the functions refuse requests instead of allowing every origin |
+| `RESEND_API_KEY` | Resend API key with sending access, used for feedback emails |
+| `FEEDBACK_TO_EMAIL` | Address receiving every report (the owner's) |
+| `FEEDBACK_FROM_EMAIL` | Sender, e.g. `onboarding@resend.dev` with the Resend test sender |
+| `FEEDBACK_WEBHOOK_SECRET` | Random value shared with the database webhook in the `x-webhook-secret` header |
+
+### Feedback email webhook
+
+Each INSERT into `public.feedback` fires a Supabase Database Webhook that calls `notify-feedback`,
+which sends the report by email through Resend.
+
+1. Dashboard → **Database → Webhooks → Create a webhook**.
+2. Name it `feedback-email`, table `public.feedback`, event **Insert**.
+3. URL: `https://<ref>.supabase.co/functions/v1/notify-feedback`.
+4. Add the header `x-webhook-secret` with the value of `FEEDBACK_WEBHOOK_SECRET`.
+5. Set the four secrets above and deploy the function with `--no-verify-jwt`.
+
+The test sender `onboarding@resend.dev` only delivers to the Resend account address. To email a
+different address, verify a domain in Resend and use one of its addresses as `FEEDBACK_FROM_EMAIL`.
 
 ## Reading reports and feedback
 
 Reports and feedback land in the `feedback` table (migration `005_feedback.sql`). Users can only write
-their own rows; read them in the Supabase dashboard (**Table editor → feedback**), newest first. A
-report keeps a `snapshot` of the question so it stays readable if the course is deleted. Each user can
-send at most 30 messages a day.
+their own rows; read them in the Supabase dashboard (**Table editor → feedback**), newest first. The
+webhook above also emails each report to the owner. A report keeps a `snapshot` of the question so it
+stays readable if the course is deleted. Each user can send at most 30 messages a day.
 
 ## Security
 

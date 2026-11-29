@@ -42,7 +42,7 @@ function formatEmail(record: FeedbackRecord): { subject: string; text: string } 
 export async function handleFeedbackWebhook(
   req: Request,
   config: FeedbackConfig,
-  send: typeof fetch = fetch
+  send: typeof fetch = fetch,
 ): Promise<Response> {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405)
 
@@ -56,22 +56,33 @@ export async function handleFeedbackWebhook(
 
   let event: WebhookEvent
   try {
-    event = (await req.json()) as WebhookEvent
+    event = ((await req.json()) as WebhookEvent)
   } catch {
     return json({ error: "Invalid payload" }, 400)
   }
-  if (!event || typeof event !== "object") return json({ error: "Invalid payload" }, 400)
+  if (!event || typeof event !== "object")
+    return json({ error: "Invalid payload" }, 400)
 
-  if (event.type !== "INSERT" || event.table !== "feedback" || event.schema !== "public") {
+  if (
+    event.type !== "INSERT" ||
+    event.table !== "feedback" ||
+    event.schema !== "public"
+  ) {
     return new Response(null, { status: 204 })
   }
 
   const record = event.record
-  if (!record || typeof record !== "object" || typeof (record as FeedbackRecord).id !== "string") {
+  if (
+    !record ||
+    typeof record !== "object" ||
+    typeof (record as FeedbackRecord).id !== "string"
+  ) {
     return json({ error: "Invalid payload" }, 400)
   }
 
-  const missing = (["apiKey", "from", "to"] as const).filter((key) => !config[key])
+  const missing = (["apiKey", "from", "to"] as const).filter(
+    (key) => !config[key],
+  )
   if (missing.length) {
     console.error(`Missing feedback email settings: ${missing.join(", ")}`)
     return json({ error: "Email notifications are not configured" }, 500)
@@ -82,21 +93,33 @@ export async function handleFeedbackWebhook(
     const res = await send("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${config.apiKey}`,
+        Authorization: `Bearer ${config.apiKey}`,
         "Content-Type": "application/json",
         // Resend blocks requests without a User-Agent (error 1010).
         "User-Agent": "Blyppo-Feedback-Webhook/1.0",
         "Idempotency-Key": `feedback/${(record as FeedbackRecord).id}`,
       },
-      body: JSON.stringify({ from: config.from, to: [config.to], subject, text }),
+      body: JSON.stringify({
+        from: config.from,
+        to: [config.to],
+        subject,
+        text,
+      }),
     })
     if (!res.ok) {
-      console.error("Resend refused the email:", res.status, (await res.text()).slice(0, 300))
+      console.error(
+        "Resend refused the email:",
+        res.status,
+        (await res.text()).slice(0, 300),
+      )
       return json({ error: "Email delivery failed" }, 502)
     }
     return json({ sent: true })
   } catch (err) {
-    console.error("Resend call failed:", err instanceof Error ? err.message : String(err))
+    console.error(
+      "Resend call failed:",
+      err instanceof Error ? err.message : String(err),
+    )
     return json({ error: "Email delivery failed" }, 502)
   }
 }

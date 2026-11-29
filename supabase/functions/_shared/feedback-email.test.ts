@@ -8,24 +8,29 @@ const config: FeedbackConfig = {
   to: "owner@example.com",
 }
 
-function insert(body: unknown = {
-  type: "INSERT",
-  schema: "public",
-  table: "feedback",
-  record: {
-    id: "11111111-1111-4111-8111-111111111111",
-    kind: "question",
-    reason: "wrong_answer",
-    message: "La réponse est fausse",
-    page: "quiz",
-    snapshot: "Quelle est la capitale ?",
+function insert(
+  body: unknown = {
+    type: "INSERT",
+    schema: "public",
+    table: "feedback",
+    record: {
+      id: "11111111-1111-4111-8111-111111111111",
+      kind: "question",
+      reason: "wrong_answer",
+      message: "La réponse est fausse",
+      page: "quiz",
+      snapshot: "Quelle est la capitale ?",
+    },
   },
-}) {
-  return new Request("https://example.supabase.co/functions/v1/notify-feedback", {
-    method: "POST",
-    headers: { "x-webhook-secret": config.webhookSecret },
-    body: JSON.stringify(body),
-  })
+) {
+  return new Request(
+    "https://example.supabase.co/functions/v1/notify-feedback",
+    {
+      method: "POST",
+      headers: { "x-webhook-secret": config.webhookSecret },
+      body: JSON.stringify(body),
+    },
+  )
 }
 
 function okSend() {
@@ -38,10 +43,13 @@ afterEach(() => vi.restoreAllMocks())
 describe("feedback webhook", () => {
   it("rejects a request without the shared secret", async () => {
     const send = okSend()
-    const req = new Request("https://example.supabase.co/functions/v1/notify-feedback", {
-      method: "POST",
-      body: JSON.stringify({}),
-    })
+    const req = new Request(
+      "https://example.supabase.co/functions/v1/notify-feedback",
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    )
 
     const res = await handleFeedbackWebhook(req, config, send)
 
@@ -51,11 +59,14 @@ describe("feedback webhook", () => {
 
   it("rejects a wrong shared secret", async () => {
     const send = okSend()
-    const req = new Request("https://example.supabase.co/functions/v1/notify-feedback", {
-      method: "POST",
-      headers: { "x-webhook-secret": "wrong" },
-      body: JSON.stringify({}),
-    })
+    const req = new Request(
+      "https://example.supabase.co/functions/v1/notify-feedback",
+      {
+        method: "POST",
+        headers: { "x-webhook-secret": "wrong" },
+        body: JSON.stringify({}),
+      },
+    )
 
     const res = await handleFeedbackWebhook(req, config, send)
 
@@ -66,8 +77,16 @@ describe("feedback webhook", () => {
   it("ignores events that are not feedback inserts", async () => {
     const send = okSend()
 
-    const update = await handleFeedbackWebhook(insert({ ...await insert().json(), type: "UPDATE" }), config, send)
-    const otherTable = await handleFeedbackWebhook(insert({ ...await insert().json(), table: "quizzes" }), config, send)
+    const update = await handleFeedbackWebhook(
+      insert({ ...(await insert().json()), type: "UPDATE" }),
+      config,
+      send,
+    )
+    const otherTable = await handleFeedbackWebhook(
+      insert({ ...(await insert().json()), table: "quizzes" }),
+      config,
+      send,
+    )
 
     expect(update.status).toBe(204)
     expect(otherTable.status).toBe(204)
@@ -86,7 +105,9 @@ describe("feedback webhook", () => {
     const headers = new Headers(init?.headers)
     expect(headers.get("Authorization")).toBe(`Bearer ${config.apiKey}`)
     expect(headers.get("User-Agent")).toBeTruthy()
-    expect(headers.get("Idempotency-Key")).toBe("feedback/11111111-1111-4111-8111-111111111111")
+    expect(headers.get("Idempotency-Key")).toBe(
+      "feedback/11111111-1111-4111-8111-111111111111",
+    )
     const body = JSON.parse(init?.body as string)
     expect(body.from).toBe(config.from)
     expect(body.to).toEqual([config.to])
@@ -102,7 +123,9 @@ describe("feedback webhook", () => {
     await handleFeedbackWebhook(insert(), config, send)
     await handleFeedbackWebhook(insert(), config, send)
 
-    const keys = send.mock.calls.map(([, init]) => new Headers(init?.headers).get("Idempotency-Key"))
+    const keys = send.mock.calls.map(([, init]) =>
+      new Headers(init?.headers).get("Idempotency-Key"),
+    )
     expect(keys).toEqual([
       "feedback/11111111-1111-4111-8111-111111111111",
       "feedback/11111111-1111-4111-8111-111111111111",
@@ -110,8 +133,11 @@ describe("feedback webhook", () => {
   })
 
   it("returns 502 without echoing the API key when Resend refuses the email", async () => {
-    const send = vi.fn<typeof fetch>(async () =>
-      new Response(JSON.stringify({ message: "Invalid API key" }), { status: 401 })
+    const send = vi.fn<typeof fetch>(
+      async () =>
+        new Response(JSON.stringify({ message: "Invalid API key" }), {
+          status: 401,
+        }),
     )
 
     const res = await handleFeedbackWebhook(insert(), config, send)
@@ -133,15 +159,21 @@ describe("feedback webhook", () => {
 
   it("rejects non-POST requests and malformed payloads", async () => {
     const send = okSend()
-    const get = new Request("https://example.supabase.co/functions/v1/notify-feedback", {
-      method: "GET",
-      headers: { "x-webhook-secret": config.webhookSecret },
-    })
-    const broken = new Request("https://example.supabase.co/functions/v1/notify-feedback", {
-      method: "POST",
-      headers: { "x-webhook-secret": config.webhookSecret },
-      body: "not-json",
-    })
+    const get = new Request(
+      "https://example.supabase.co/functions/v1/notify-feedback",
+      {
+        method: "GET",
+        headers: { "x-webhook-secret": config.webhookSecret },
+      },
+    )
+    const broken = new Request(
+      "https://example.supabase.co/functions/v1/notify-feedback",
+      {
+        method: "POST",
+        headers: { "x-webhook-secret": config.webhookSecret },
+        body: "not-json",
+      },
+    )
 
     expect((await handleFeedbackWebhook(get, config, send)).status).toBe(405)
     expect((await handleFeedbackWebhook(broken, config, send)).status).toBe(400)
@@ -151,7 +183,11 @@ describe("feedback webhook", () => {
   it("fails closed when a required setting is missing", async () => {
     const send = okSend()
 
-    const res = await handleFeedbackWebhook(insert(), { ...config, apiKey: "" }, send)
+    const res = await handleFeedbackWebhook(
+      insert(),
+      { ...config, apiKey: "" },
+      send,
+    )
 
     expect(res.status).toBe(500)
     expect(send).not.toHaveBeenCalled()

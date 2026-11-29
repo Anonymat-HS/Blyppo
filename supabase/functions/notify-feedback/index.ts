@@ -9,5 +9,5 @@ serve((req) =>
     apiKey: Deno.env.get("RESEND_API_KEY") ?? "",
     from: Deno.env.get("FEEDBACK_FROM_EMAIL") ?? "",
     to: Deno.env.get("FEEDBACK_TO_EMAIL") ?? "",
-  })
+  }),
 )
