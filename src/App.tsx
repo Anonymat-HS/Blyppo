@@ -14,6 +14,7 @@ import Quiz from "@/pages/Quiz"
 import Flashcards from "@/pages/Flashcards"
 import Progress from "@/pages/Progress"
 import Profile from "@/pages/Profile"
+import Notes from "@/pages/Notes"
 import NotificationsOnboarding from "@/pages/NotificationsOnboarding"
 import Sidebar from "@/components/layout/Sidebar"
 import AvatarMenu from "@/components/layout/AvatarMenu"
@@ -26,11 +27,12 @@ export type Screen =
   | "quiz"
   | "flashcards"
   | "progress"
+  | "notes"
   | "profile"
 
 export type Navigate = (screen: Screen, courseId?: string) => void
 
-const appScreens: Screen[] = ["dashboard", "upload", "quiz", "flashcards", "progress", "profile"]
+const appScreens: Screen[] = ["dashboard", "upload", "quiz", "flashcards", "progress", "notes", "profile"]
 
 interface Route {
   screen: Screen
@@ -197,6 +199,7 @@ function AppContent() {
             <Flashcards key={route.courseId} initialCourseId={route.courseId} onBack={() => setScreen("dashboard")} />
           )}
           {screen === "progress" && <Progress />}
+          {screen === "notes" && <Notes />}
           {screen === "profile" && (
             <Profile onBack={() => setScreen("dashboard")} />
           )}

@@ -4,13 +4,13 @@ import landing from "./fr/landing"
 import app from "./fr/app"
 import study from "./fr/study"
 import stats from "./fr/stats"
-
+import notes from "./fr/notes"
 export type Lang = "fr" | "en"
 export const LANGS: Lang[] = ["fr", "en"]
 export type Vars = Record<string, string | number>
 
 /** French dictionary. The English text written in the code is both the key and the English version. */
-export const FR: Record<string, string> = { ...common, ...auth, ...landing, ...app, ...study, ...stats }
+export const FR: Record<string, string> = { ...common, ...auth, ...landing, ...app, ...study, ...stats, ...notes }
 
 /**
  * Text in the given language. `{name}` placeholders are filled from `vars`.

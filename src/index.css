@@ -30,6 +30,33 @@ html, body {
 *::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
 *::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
+/* Note body: the editor stores plain HTML, so its tags need styling. */
+.note-body h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; margin: 1rem 0 0.5rem; }
+.note-body h2 { font-size: 1.15rem; font-weight: 700; line-height: 1.25; margin: 0.9rem 0 0.4rem; }
+.note-body p { margin: 0.5rem 0; line-height: 1.6; }
+.note-body ul, .note-body ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+.note-body ul { list-style: disc; }
+.note-body ol { list-style: decimal; }
+.note-body li { margin: 0.25rem 0; line-height: 1.6; }
+.note-body .note-checklist { list-style: none; padding-left: 0; }
+.note-body .note-checklist li { display: flex; align-items: flex-start; gap: 0.5rem; }
+.note-body .note-check { cursor: pointer; user-select: none; line-height: 1.5; }
+.note-body .note-checklist li[data-checked="true"] { text-decoration: line-through; color: rgba(255,255,255,0.5); }
+.note-body a { color: #A78BFA; text-decoration: underline; }
+
+/* Print: only the note ends up on paper, with dark text on white. */
+@media print {
+  html, body { background: #fff !important; color: #111 !important; }
+  body * { visibility: hidden !important; }
+  .note-print, .note-print * { visibility: visible !important; }
+  .note-print { position: absolute; left: 0; top: 0; width: 100%; color: #111 !important; }
+  .no-print { display: none !important; }
+  .note-body h1 { color: #111 !important; }
+  .note-body h2 { color: #111 !important; }
+  .note-body .note-checklist li[data-checked="true"] { color: #555 !important; }
+  .note-print input { display: none !important; }
+}
+
 /* Keyboard focus is always visible (mouse clicks do not trigger it) */
 :focus-visible {
   outline: 2px solid #A78BFA;
