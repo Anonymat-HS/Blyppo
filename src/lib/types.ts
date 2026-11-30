@@ -3,11 +3,13 @@ export interface Course {
   user_id: string;
   titre: string;
   texte_extrait: string;
+  tags: string[];
+  pinned: boolean;
   created_at: string;
 }
 
 /** A course without its (potentially very large) extracted text. */
-export type CourseSummary = Pick<Course, "id" | "titre" | "created_at">;
+export type CourseSummary = Pick<Course, "id" | "titre" | "tags" | "pinned" | "created_at">;
 
 export interface CourseWithCounts extends CourseSummary {
   quiz_count: number;

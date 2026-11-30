@@ -1,10 +1,28 @@
-import { Upload, Brain, Layers, Flame, Quote, BookOpen, AlertCircle, Sparkles, Trash2, Search, Play, Library } from "lucide-react"
+import { Upload, Brain, Layers, Flame, Quote, BookOpen, AlertCircle, Sparkles, Trash2, Search, Play, Library, Pin, Plus, X, Check } from "lucide-react"
 import { getRandomQuote } from "@/lib/utils/quotes"
 import type { Navigate, Screen } from "@/App"
 import { useState, useEffect } from "react"
+import type { FormEvent } from "react"
 import { useAuth } from "@/lib/supabase/auth"
 import { callGenerateFunction } from "@/lib/supabase/functions"
-import { fetchCourses, fetchQuizCountsByCourses, fetchFlashcardCountsByCourses, deleteCourse } from "@/lib/api"
+import {
+  fetchCourses,
+  fetchQuizCountsByCourses,
+  fetchFlashcardCountsByCourses,
+  deleteCourse,
+  deleteCourses,
+  setCourseTags,
+  setCoursePinned,
+} from "@/lib/api"
+import {
+  addTag,
+  collectTags,
+  commonTags,
+  filterCourses,
+  normalizeTag,
+  removeTag,
+  sortCourses,
+} from "@/lib/utils/courseLibrary"
 import ErrorState from "@/components/ui/ErrorState"
 import { EmptyState, LoadingState, primaryButton } from "@/components/ui/PageStates"
 import CourseBadge from "@/components/study/CourseBadge"
@@ -28,6 +46,13 @@ export default function Dashboard({
   const [loadError, setLoadError] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState<"recent" | "name">("recent")
+  // Library: tag filters, multi-selection, tag editor and bulk delete confirmation
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [selection, setSelection] = useState<string[]>([])
+  const [tagEditor, setTagEditor] = useState<string | null>(null)
+  const [tagDraft, setTagDraft] = useState("")
+  const [bulkTagDraft, setBulkTagDraft] = useState("")
+  const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false)
   // Course whose deletion is awaiting confirmation, and course being deleted
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
   const [deletingCourse, setDeletingCourse] = useState<string | null>(null)
@@ -89,6 +114,7 @@ export default function Dashboard({
     try {
       await deleteCourse(courseId)
       setCourses((list) => list.filter((c) => c.id !== courseId))
+      setSelection((list) => list.filter((id) => id !== courseId))
     } catch (err) {
       setRetryError(t("Could not delete the course: {error}", { error: (err as Error).message }))
     } finally {
@@ -97,14 +123,91 @@ export default function Dashboard({
     }
   }
 
-  const search = query.trim().toLowerCase()
-  const visibleCourses = courses
-    .filter((c) => c.titre.toLowerCase().includes(search))
-    .sort((a, b) =>
-      sort === "name"
-        ? a.titre.localeCompare(b.titre)
-        : b.created_at.localeCompare(a.created_at)
+  const saveTags = async (courseId: string, tags: string[]) => {
+    try {
+      await setCourseTags(courseId, tags)
+      setCourses((list) => list.map((c) => (c.id === courseId ? { ...c, tags } : c)))
+    } catch (err) {
+      setRetryError(t("Could not save the tags: {error}", { error: (err as Error).message }))
+    }
+  }
+
+  const submitTag = (course: CourseWithCounts) => async (event: FormEvent) => {
+    event.preventDefault()
+    const tags = addTag(course.tags, tagDraft)
+    if (tags === course.tags) return
+    await saveTags(course.id, tags)
+    setTagDraft("")
+  }
+
+  const handlePin = async (course: CourseWithCounts) => {
+    try {
+      await setCoursePinned(course.id, !course.pinned)
+      setCourses((list) =>
+        list.map((c) => (c.id === course.id ? { ...c, pinned: !course.pinned } : c))
+      )
+    } catch (err) {
+      setRetryError(t("Could not save the pin: {error}", { error: (err as Error).message }))
+    }
+  }
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((list) =>
+      list.includes(tag) ? list.filter((item) => item !== tag) : [...list, tag]
     )
+  }
+
+  const toggleSelection = (courseId: string) => {
+    setSelection((list) =>
+      list.includes(courseId) ? list.filter((id) => id !== courseId) : [...list, courseId]
+    )
+  }
+
+  const selectedCourses = courses.filter((c) => selection.includes(c.id))
+
+  const bulkAddTag = async (event: FormEvent) => {
+    event.preventDefault()
+    const tag = normalizeTag(bulkTagDraft)
+    if (!tag || selectedCourses.length === 0) return
+    try {
+      await Promise.all(selectedCourses.map((c) => setCourseTags(c.id, addTag(c.tags, tag))))
+      setCourses((list) =>
+        list.map((c) => (selection.includes(c.id) ? { ...c, tags: addTag(c.tags, tag) } : c))
+      )
+      setBulkTagDraft("")
+    } catch (err) {
+      setRetryError(t("Could not save the tags: {error}", { error: (err as Error).message }))
+    }
+  }
+
+  const bulkRemoveTag = async (tag: string) => {
+    try {
+      await Promise.all(selectedCourses.map((c) => setCourseTags(c.id, removeTag(c.tags, tag))))
+      setCourses((list) =>
+        list.map((c) => (selection.includes(c.id) ? { ...c, tags: removeTag(c.tags, tag) } : c))
+      )
+    } catch (err) {
+      setRetryError(t("Could not save the tags: {error}", { error: (err as Error).message }))
+    }
+  }
+
+  const handleBulkDelete = async () => {
+    try {
+      await deleteCourses(selection)
+      setCourses((list) => list.filter((c) => !selection.includes(c.id)))
+      setSelection([])
+      setConfirmingBulkDelete(false)
+    } catch (err) {
+      setRetryError(
+        t("Could not delete the selected courses: {error}", { error: (err as Error).message })
+      )
+    }
+  }
+
+  const allTags = collectTags(courses)
+  const visibleCourses = sortCourses(filterCourses(courses, query, selectedTags), sort)
+  const pinnedCourses = visibleCourses.filter((c) => c.pinned)
+  const otherCourses = visibleCourses.filter((c) => !c.pinned)
 
   const totalQuizzes = courses.reduce((s, c) => s + c.quiz_count, 0)
   const totalFlashcards = courses.reduce((s, c) => s + c.flashcard_count, 0)
@@ -127,6 +230,221 @@ export default function Dashboard({
     month: "long",
     year: "numeric",
   })
+
+  const renderCourse = (course: CourseWithCounts) => {
+    const needsQuiz = course.quiz_count === 0
+    const needsFlashcard = course.flashcard_count === 0
+    const isRetryingQuiz = retryingCourse?.id === course.id && retryingCourse?.type === "quiz"
+    const isRetryingFlashcard = retryingCourse?.id === course.id && retryingCourse?.type === "flashcard"
+    const isSelected = selection.includes(course.id)
+
+    return (
+      <div
+        key={course.id}
+        className={`group p-5 rounded-2xl transition-all duration-200 bg-[rgba(255,255,255,0.03)] border hover:bg-[rgba(255,255,255,0.05)] hover:border-[rgba(255,255,255,0.12)] ${
+          isSelected ? "border-brand/60" : "border-[rgba(255,255,255,0.07)]"
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2 mb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => toggleSelection(course.id)}
+              aria-label={t("Select {course}", { course: course.titre })}
+              aria-pressed={isSelected}
+              className="-m-2 p-3 rounded-lg shrink-0"
+            >
+              <span
+                className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
+                  isSelected
+                    ? "bg-brand border-brand text-white"
+                    : "border-white/25 text-transparent"
+                }`}
+              >
+                <Check size={13} />
+              </span>
+            </button>
+            <CourseBadge id={course.id} title={course.titre} />
+            <div className="min-w-0">
+              <h3 className="font-bold text-sm leading-tight text-white truncate">
+                {course.titre}
+              </h3>
+              <p
+                className="text-xs mt-0.5"
+                style={{ color: "rgba(255,255,255,0.55)" }}
+              >
+                {new Date(course.created_at).toLocaleDateString(locale)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => handlePin(course)}
+              aria-label={course.pinned ? t("Unpin {course}", { course: course.titre }) : t("Pin {course}", { course: course.titre })}
+              title={course.pinned ? t("Unpin course") : t("Pin course")}
+              className={`inline-flex items-center justify-center min-w-11 min-h-11 -m-1.5 rounded-lg transition-colors ${
+                course.pinned ? "text-spark hover:bg-spark/10" : "text-white/55 hover:text-spark hover:bg-spark/10"
+              }`}
+            >
+              <Pin size={15} className={course.pinned ? "fill-current" : ""} />
+            </button>
+
+            {confirmingDelete === course.id ? (
+              <div className="flex items-center gap-1.5 text-xs">
+                <button
+                  onClick={() => handleDelete(course.id)}
+                  disabled={deletingCourse === course.id}
+                  className="px-2.5 py-1 rounded-lg font-semibold text-white bg-red-600 hover:bg-red-500 disabled:opacity-50 transition-colors"
+                >
+                  {deletingCourse === course.id ? t("Deleting...") : t("Delete")}
+                </button>
+                <button
+                  onClick={() => setConfirmingDelete(null)}
+                  disabled={deletingCourse === course.id}
+                  className="px-2.5 py-1 rounded-lg text-white/60 border border-white/10 hover:bg-white/5 transition-colors"
+                >
+                  {t("Cancel")}
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setConfirmingDelete(course.id)}
+                aria-label={t("Delete {course}", { course: course.titre })}
+                title={t("Delete course")}
+                className="shrink-0 p-1.5 rounded-lg text-white/55 hover:text-[#FCA5A5] hover:bg-red-500/10 transition-colors"
+              >
+                <Trash2 size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {confirmingDelete === course.id && (
+          <p className="text-xs mb-3 text-[#FCA5A5]">
+            {t("This deletes the course, its questions, flashcards and your progress on it.")}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-1.5 mb-3">
+          {course.tags.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center gap-1 pl-2 pr-0.5 py-0.5 rounded-md text-[11px] font-medium bg-white/5 border border-white/10 text-white/70"
+            >
+              {tag}
+              <button
+                onClick={() => saveTags(course.id, removeTag(course.tags, tag))}
+                aria-label={t("Remove {tag}", { tag })}
+                className="p-1 rounded hover:bg-white/10 hover:text-white"
+              >
+                <X size={10} />
+              </button>
+            </span>
+          ))}
+
+          {tagEditor === course.id ? (
+            <form onSubmit={submitTag(course)} className="flex items-center gap-1">
+              <input
+                autoFocus
+                value={tagDraft}
+                onChange={(e) => setTagDraft(e.target.value)}
+                maxLength={24}
+                placeholder={t("New tag")}
+                aria-label={t("New tag")}
+                className="w-24 px-2 py-0.5 rounded-md text-[11px] text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/45"
+              />
+              <button
+                type="submit"
+                aria-label={t("Add tag")}
+                className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10"
+              >
+                <Plus size={12} />
+              </button>
+            </form>
+          ) : (
+            <button
+              onClick={() => {
+                setTagEditor(tagEditor === course.id ? null : course.id)
+                setTagDraft("")
+              }}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] text-white/55 hover:text-white hover:bg-white/5"
+            >
+              <Plus size={11} />
+              {t("Tag")}
+            </button>
+          )}
+        </div>
+
+        <div
+          className="flex items-center gap-3 text-xs flex-wrap"
+          style={{ color: "rgba(255,255,255,0.55)" }}
+        >
+          {needsQuiz && !isRetryingQuiz ? (
+            <button
+              onClick={() => handleRetry(course.id, "quiz")}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all bg-spark/10 border border-spark/25 text-spark hover:bg-spark/20"
+            >
+              <Sparkles size={11} />
+              {t("Generate quiz")}
+            </button>
+          ) : isRetryingQuiz ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(124,92,255,0.12)", color: "#A78BFA" }}>
+              <div className="w-3 h-3 border border-t-transparent rounded-full animate-spin" style={{ borderColor: "#A78BFA", borderTopColor: "transparent" }} />
+              {t("Generating quiz...")}
+            </span>
+          ) : (
+            <span style={{ color: "rgba(255,255,255,0.55)" }}>
+              {course.quiz_count === 1 ? t("{n} question", { n: course.quiz_count }) : t("{n} questions", { n: course.quiz_count })}
+            </span>
+          )}
+
+          <span style={{ color: "rgba(255,255,255,0.15)" }}>·</span>
+
+          {needsFlashcard && !isRetryingFlashcard ? (
+            <button
+              onClick={() => handleRetry(course.id, "flashcard")}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all bg-spark/10 border border-spark/25 text-spark hover:bg-spark/20"
+            >
+              <Sparkles size={11} />
+              {t("Generate flashcards")}
+            </button>
+          ) : isRetryingFlashcard ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(124,92,255,0.12)", color: "#A78BFA" }}>
+              <div className="w-3 h-3 border border-t-transparent rounded-full animate-spin" style={{ borderColor: "#A78BFA", borderTopColor: "transparent" }} />
+              {t("Generating flashcards...")}
+            </span>
+          ) : (
+            <span style={{ color: "rgba(255,255,255,0.55)" }}>
+              {course.flashcard_count === 1 ? t("{n} flashcard", { n: course.flashcard_count }) : t("{n} flashcards", { n: course.flashcard_count })}
+            </span>
+          )}
+        </div>
+
+        {(!needsQuiz || !needsFlashcard) && (
+          <div className="flex gap-2 mt-4">
+            {!needsQuiz && (
+              <button
+                onClick={() => onNavigate("quiz", course.id)}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-brand hover:bg-brand-hover transition-colors"
+              >
+                <Play size={12} className="fill-current" />
+                {t("Play quiz")}
+              </button>
+            )}
+            {!needsFlashcard && (
+              <button
+                onClick={() => onNavigate("flashcards", course.id)}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white/70 border border-white/10 hover:bg-white/5 transition-colors"
+              >
+                <Layers size={13} />
+                {t("Flashcards")}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   if (loadError) {
     return <ErrorState message={loadError} onRetry={loadDashboard} />
@@ -165,9 +483,6 @@ export default function Dashboard({
             <div className="flex-1 min-w-[10rem]">
               <p className="text-[11px] font-bold tracking-wider text-spark">{t("QUICK PLAY")}</p>
               <p className="text-lg font-black text-white leading-tight truncate">{playable.titre}</p>
-              <p className="text-xs text-white/45 mt-0.5">
-                {t("{n} questions · about {min} min", { n: playable.quiz_count, min: Math.max(1, Math.round(playable.quiz_count / 2)) })}
-              </p>
             </div>
             <button onClick={() => onNavigate("quiz", playable.id)} className={primaryButton}>
               <Play size={15} className="fill-current" />
@@ -284,146 +599,136 @@ export default function Dashboard({
               )}
             </div>
 
+            {allTags.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                {allTags.map((tag) => {
+                  const active = selectedTags.includes(tag)
+                  return (
+                    <button
+                      key={tag}
+                      onClick={() => toggleTag(tag)}
+                      aria-pressed={active}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                        active
+                          ? "bg-brand border-brand text-white"
+                          : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  )
+                })}
+                {selectedTags.length > 0 && (
+                  <button
+                    onClick={() => setSelectedTags([])}
+                    className="px-2.5 py-1 rounded-lg text-xs font-semibold text-white/60 hover:text-white"
+                  >
+                    {t("Clear filters")}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {selection.length > 0 && (
+              <div className="mb-4 p-3 rounded-xl flex flex-wrap items-center gap-2 bg-white/[0.04] border border-white/10">
+                <span className="text-sm font-bold text-white">
+                  {t("{n} selected", { n: selection.length })}
+                </span>
+                <form onSubmit={bulkAddTag} className="flex items-center gap-1.5">
+                  <input
+                    value={bulkTagDraft}
+                    onChange={(e) => setBulkTagDraft(e.target.value)}
+                    maxLength={24}
+                    placeholder={t("Add tag to selection")}
+                    aria-label={t("Add tag to selection")}
+                    className="w-40 px-2.5 py-1 rounded-lg text-xs text-white outline-none bg-white/5 border border-white/10 focus:border-[#7C5CFF]/50 placeholder:text-white/45"
+                  />
+                  <button
+                    type="submit"
+                    className="px-2.5 py-1 rounded-lg text-xs font-semibold text-white bg-brand hover:bg-brand-hover transition-colors"
+                  >
+                    {t("Add tag")}
+                  </button>
+                </form>
+                {commonTags(selectedCourses).map((tag) => (
+                  <button
+                    key={tag}
+                    onClick={() => bulkRemoveTag(tag)}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-white/70 bg-white/5 border border-white/10 hover:bg-white/10"
+                  >
+                    <X size={11} />
+                    {t("Remove {tag}", { tag })}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setSelection([])}
+                  className="px-2 py-1 text-xs text-white/60 hover:text-white"
+                >
+                  {t("Clear selection")}
+                </button>
+                <div className="ml-auto flex items-center gap-1.5">
+                  {confirmingBulkDelete ? (
+                    <>
+                      <button
+                        onClick={handleBulkDelete}
+                        className="px-2.5 py-1 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-500 transition-colors"
+                      >
+                        {t("Confirm delete")}
+                      </button>
+                      <button
+                        onClick={() => setConfirmingBulkDelete(false)}
+                        className="px-2.5 py-1 rounded-lg text-xs text-white/60 border border-white/10 hover:bg-white/5 transition-colors"
+                      >
+                        {t("Cancel")}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmingBulkDelete(true)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#FCA5A5] bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-colors"
+                    >
+                      <Trash2 size={12} />
+                      {t("Delete selected")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {visibleCourses.length === 0 && (
-              <p className="text-sm text-white/55">{t("No course matches \"{query}\".", { query: query.trim() })}</p>
+              <div className="mb-4">
+                <p className="text-sm text-white/55">
+                  {selectedTags.length > 0
+                    ? t("No course matches these filters.")
+                    : t("No course matches \"{query}\".", { query: query.trim() })}
+                </p>
+                {selectedTags.length > 0 && (
+                  <button
+                    onClick={() => setSelectedTags([])}
+                    className="mt-2 text-xs font-semibold text-spark hover:underline"
+                  >
+                    {t("Clear filters")}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {pinnedCourses.length > 0 && (
+              <div className="mb-6">
+                <h3 className="flex items-center gap-1.5 mb-3 text-[11px] font-bold uppercase tracking-wider text-spark">
+                  <Pin size={12} className="fill-current" />
+                  {t("Pinned")}
+                </h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {pinnedCourses.map(renderCourse)}
+                </div>
+              </div>
             )}
 
             <div className="grid md:grid-cols-2 gap-4">
-              {visibleCourses.map((course) => {
-                const needsQuiz = course.quiz_count === 0
-                const needsFlashcard = course.flashcard_count === 0
-                const isRetryingQuiz = retryingCourse?.id === course.id && retryingCourse?.type === "quiz"
-                const isRetryingFlashcard = retryingCourse?.id === course.id && retryingCourse?.type === "flashcard"
-
-                return (
-                  <div
-                    key={course.id}
-                    className="group p-5 rounded-2xl transition-all duration-200 bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.07)] hover:bg-[rgba(255,255,255,0.05)] hover:border-[rgba(255,255,255,0.12)]"
-                  >
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <CourseBadge id={course.id} title={course.titre} />
-                        <div>
-                          <h3 className="font-bold text-sm leading-tight text-white">
-                            {course.titre}
-                          </h3>
-                          <p
-                            className="text-xs mt-0.5"
-                            style={{ color: "rgba(255,255,255,0.55)" }}
-                          >
-                            {new Date(course.created_at).toLocaleDateString(locale)}
-                          </p>
-                        </div>
-                      </div>
-
-                      {confirmingDelete === course.id ? (
-                        <div className="flex items-center gap-1.5 shrink-0 text-xs">
-                          <button
-                            onClick={() => handleDelete(course.id)}
-                            disabled={deletingCourse === course.id}
-                            className="px-2.5 py-1 rounded-lg font-semibold text-white bg-red-600 hover:bg-red-500 disabled:opacity-50 transition-colors"
-                          >
-                            {deletingCourse === course.id ? t("Deleting...") : t("Delete")}
-                          </button>
-                          <button
-                            onClick={() => setConfirmingDelete(null)}
-                            disabled={deletingCourse === course.id}
-                            className="px-2.5 py-1 rounded-lg text-white/60 border border-white/10 hover:bg-white/5 transition-colors"
-                          >
-                            {t("Cancel")}
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setConfirmingDelete(course.id)}
-                          aria-label={t("Delete {course}", { course: course.titre })}
-                          title={t("Delete course")}
-                          className="shrink-0 p-1.5 rounded-lg text-white/55 hover:text-[#FCA5A5] hover:bg-red-500/10 transition-colors"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                    </div>
-
-                    {confirmingDelete === course.id && (
-                      <p className="text-xs mb-3 text-[#FCA5A5]">
-                        {t("This deletes the course, its questions, flashcards and your progress on it.")}
-                      </p>
-                    )}
-
-                    <div
-                      className="flex items-center gap-3 text-xs flex-wrap"
-                      style={{ color: "rgba(255,255,255,0.55)" }}
-                    >
-                      {needsQuiz && !isRetryingQuiz ? (
-                        <button
-                          onClick={() => handleRetry(course.id, "quiz")}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all bg-spark/10 border border-spark/25 text-spark hover:bg-spark/20"
-                        >
-                          <Sparkles size={11} />
-                          {t("Generate quiz")}
-                        </button>
-                      ) : isRetryingQuiz ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(124,92,255,0.12)", color: "#A78BFA" }}>
-                          <div className="w-3 h-3 border border-t-transparent rounded-full animate-spin" style={{ borderColor: "#A78BFA", borderTopColor: "transparent" }} />
-                          {t("Generating quiz...")}
-                        </span>
-                      ) : (
-                        <span style={{ color: "rgba(255,255,255,0.55)" }}>
-                          {course.quiz_count === 1 ? t("{n} question", { n: course.quiz_count }) : t("{n} questions", { n: course.quiz_count })}
-                        </span>
-                      )}
-
-                      <span style={{ color: "rgba(255,255,255,0.15)" }}>·</span>
-
-                      {needsFlashcard && !isRetryingFlashcard ? (
-                        <button
-                          onClick={() => handleRetry(course.id, "flashcard")}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all bg-spark/10 border border-spark/25 text-spark hover:bg-spark/20"
-                        >
-                          <Sparkles size={11} />
-                          {t("Generate flashcards")}
-                        </button>
-                      ) : isRetryingFlashcard ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg" style={{ background: "rgba(124,92,255,0.12)", color: "#A78BFA" }}>
-                          <div className="w-3 h-3 border border-t-transparent rounded-full animate-spin" style={{ borderColor: "#A78BFA", borderTopColor: "transparent" }} />
-                          {t("Generating flashcards...")}
-                        </span>
-                      ) : (
-                        <span style={{ color: "rgba(255,255,255,0.55)" }}>
-                          {course.flashcard_count === 1 ? t("{n} flashcard", { n: course.flashcard_count }) : t("{n} flashcards", { n: course.flashcard_count })}
-                        </span>
-                      )}
-                    </div>
-
-                    {(!needsQuiz || !needsFlashcard) && (
-                      <div className="flex gap-2 mt-4">
-                        {!needsQuiz && (
-                          <button
-                            onClick={() => onNavigate("quiz", course.id)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-brand hover:bg-brand-hover transition-colors"
-                          >
-                            <Play size={12} className="fill-current" />
-                            {t("Play quiz")}
-                          </button>
-                        )}
-                        {!needsFlashcard && (
-                          <button
-                            onClick={() => onNavigate("flashcards", course.id)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white/70 border border-white/10 hover:bg-white/5 transition-colors"
-                          >
-                            <Layers size={13} />
-                            {t("Flashcards")}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
+              {otherCourses.map(renderCourse)}
             </div>
           </div>
-
         </>
       )}
 

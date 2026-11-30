@@ -58,6 +58,21 @@ select pg_temp.expect('alice deletes bob course', (select count(*) from courses 
 select pg_temp.expect('alice moves bob avatar', (select count(*) from storage.objects where name like '22222222%') = 1);
 rollback;
 
+\echo 'course tags and pinning are the only columns the app can write'
+begin; set local role authenticated; set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+update courses set tags = array['droit'], pinned = true where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+select pg_temp.expect_error('alice edits a course title',
+  $$update courses set titre = 'hacked' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$);
+select pg_temp.expect_error('alice edits an extracted text',
+  $$update courses set texte_extrait = 'hacked' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$);
+update courses set tags = array['stolen'] where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+reset role;
+select pg_temp.expect('alice tags and pins her course',
+  (select tags = array['droit'] and pinned from courses where id = 'aaaaaaaa-0000-0000-0000-000000000001'));
+select pg_temp.expect('alice cannot tag bob course',
+  (select tags = '{}'::text[] from courses where id = 'bbbbbbbb-0000-0000-0000-000000000001'));
+rollback;
+
 \echo 'reading passages are private and server-written'
 begin; set local role authenticated; set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 select pg_temp.expect('alice sees her passage only', (select count(*) = 1 and bool_and(text = 'Alice case study') from quiz_passages));
