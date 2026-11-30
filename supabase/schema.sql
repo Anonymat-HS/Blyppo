@@ -11,6 +11,9 @@ create table courses (
   user_id uuid not null references auth.users on delete cascade,
   titre text not null,
   texte_extrait text not null,
+  -- Library labels and pinning (migration 009), written by the app
+  tags text[] not null default '{}' check (cardinality(tags) <= 10 and not ('' = any(tags))),
+  pinned boolean not null default false,
   created_at timestamptz default now()
 );
 
@@ -195,6 +198,16 @@ create policy "Users can view own courses"
 create policy "Users can delete own courses"
   on courses for delete
   using (user_id = auth.uid());
+
+-- Only tags and pinning are writable by the app (migration 009); titles and
+-- extracted text stay owned by the Edge Functions.
+revoke update on courses from anon, authenticated;
+grant update (tags, pinned) on courses to authenticated;
+create policy "Users can update own course tags"
+  on courses for update
+  to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
 
 -- quizzes: accessible via course ownership
 create policy "Users can view quizzes for own courses"
