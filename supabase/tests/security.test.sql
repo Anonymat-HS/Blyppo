@@ -40,6 +40,9 @@ select pg_temp.expect('anon reads course images', (select count(*) from course_i
 select pg_temp.expect_error('anon inserts a course',
   $$insert into courses (user_id, titre, texte_extrait) values ('11111111-1111-1111-1111-111111111111','x','x')$$);
 select pg_temp.expect_error('anon sends feedback', $$insert into feedback (kind, message) values ('general','x')$$);
+select pg_temp.expect('anon reads push subscriptions', (select count(*) from push_subscriptions) = 0);
+select pg_temp.expect_error('anon subscribes to push',
+  $$insert into push_subscriptions (endpoint, p256dh, auth) values ('https://push.example/anon','k','s')$$);
 rollback;
 
 \echo 'a user cannot see or change another user''s data'
@@ -71,6 +74,31 @@ select pg_temp.expect('alice tags and pins her course',
   (select tags = array['droit'] and pinned from courses where id = 'aaaaaaaa-0000-0000-0000-000000000001'));
 select pg_temp.expect('alice cannot tag bob course',
   (select tags = '{}'::text[] from courses where id = 'bbbbbbbb-0000-0000-0000-000000000001'));
+rollback;
+
+\echo 'push subscriptions stay private and are removed on unsubscribe'
+begin;
+insert into push_subscriptions (user_id, endpoint, p256dh, auth) values
+ ('11111111-1111-1111-1111-111111111111','https://push.example/alice','k','s'),
+ ('22222222-2222-2222-2222-222222222222','https://push.example/bob','k','s');
+set local role authenticated; set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select pg_temp.expect('alice sees her subscription only',
+  (select count(*) = 1 and bool_and(user_id = '11111111-1111-1111-1111-111111111111') from push_subscriptions));
+select pg_temp.expect_error('alice subscribes on behalf of bob',
+  $$insert into push_subscriptions (user_id, endpoint, p256dh, auth) values ('22222222-2222-2222-2222-222222222222','https://push.example/x','k','s')$$);
+delete from push_subscriptions where user_id = '22222222-2222-2222-2222-222222222222';
+update push_subscriptions set endpoint = 'https://push.example/stolen'
+  where user_id = '22222222-2222-2222-2222-222222222222';
+reset role;
+select pg_temp.expect('alice cannot delete bob subscription',
+  (select count(*) from push_subscriptions where user_id = '22222222-2222-2222-2222-222222222222') = 1);
+select pg_temp.expect('alice cannot move bob subscription',
+  (select count(*) from push_subscriptions where endpoint = 'https://push.example/bob') = 1);
+set local role authenticated; set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+delete from push_subscriptions where endpoint = 'https://push.example/alice';
+reset role;
+select pg_temp.expect('alice unsubscribed her own device',
+  (select count(*) from push_subscriptions where user_id = '11111111-1111-1111-1111-111111111111') = 0);
 rollback;
 
 \echo 'reading passages are private and server-written'
