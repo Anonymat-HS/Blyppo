@@ -3,10 +3,26 @@ import {
   isPushSubscriptionSaved,
   savePushSubscription,
 } from "@/lib/api"
-import { base64UrlToBytes } from "./utils/push"
+import {
+  base64UrlToBytes,
+  pushErrorCode,
+  requestNotificationPermission,
+  type PushErrorCode,
+} from "./utils/push"
 import { VAPID_PUBLIC_KEY } from "./pushVapid"
 
 const SERVICE_WORKER_URL = "/sw.js"
+
+/** A failure the UI can explain, instead of a raw DOMException message. */
+export class PushError extends Error {
+  readonly code: PushErrorCode
+
+  constructor(code: PushErrorCode, message: string) {
+    super(message)
+    this.name = "PushError"
+    this.code = code
+  }
+}
 
 function sameKey(a: ArrayBuffer | null | undefined, b: ArrayBuffer): boolean {
   if (!a) return false
@@ -16,8 +32,24 @@ function sameKey(a: ArrayBuffer | null | undefined, b: ArrayBuffer): boolean {
 }
 
 async function registerServiceWorker(): Promise<ServiceWorkerRegistration> {
-  await navigator.serviceWorker.register(SERVICE_WORKER_URL, { scope: "/" })
-  return navigator.serviceWorker.ready
+  if (!("serviceWorker" in navigator)) {
+    throw new PushError("unsupported", "This browser has no service worker")
+  }
+  try {
+    await navigator.serviceWorker.register(SERVICE_WORKER_URL, { scope: "/" })
+    // A registration that never activates (private mode, broken script) hangs forever.
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<never>((_, reject) => {
+        setTimeout(
+          () => reject(new PushError("sw", "The service worker did not start")),
+          15_000
+        )
+      }),
+    ])
+  } catch (err) {
+    throw err instanceof PushError ? err : new PushError("sw", (err as Error).message)
+  }
 }
 
 /** The browser's subscription for this device, if it has one. */
@@ -39,41 +71,61 @@ export type SubscribeResult = { ok: true } | { ok: false; reason: "denied" | "di
  * browsers only show the permission prompt on a user gesture.
  */
 export async function subscribeToPush(): Promise<SubscribeResult> {
-  if (!("Notification" in window)) throw new Error("Notifications are not available in this browser")
+  if (!("Notification" in window)) {
+    throw new PushError("unsupported", "Notifications are not available in this browser")
+  }
   if (Notification.permission === "denied") return { ok: false, reason: "denied" }
 
-  const permission = await Notification.requestPermission()
+  // Registering before the prompt keeps "storage blocked" separate from "permission refused":
+  // private mode must fail here, not after the user has accepted.
+  const registration = await registerServiceWorker()
+
+  const permission = await requestNotificationPermission()
   if (permission === "denied") return { ok: false, reason: "denied" }
   if (permission !== "granted") return { ok: false, reason: "dismissed" }
 
-  const registration = await registerServiceWorker()
   // A fresh copy guarantees an ArrayBuffer-backed view for the Push API types.
   const applicationServerKey = new Uint8Array(base64UrlToBytes(VAPID_PUBLIC_KEY)).buffer
-  let existing = await registration.pushManager.getSubscription()
-  // A subscription made with an older VAPID key can never receive our pushes.
-  if (existing && !sameKey(existing.options?.applicationServerKey, applicationServerKey)) {
-    await existing.unsubscribe()
-    existing = null
+  let existing: PushSubscription | null
+  try {
+    existing = await registration.pushManager.getSubscription()
+    // A subscription made with an older VAPID key can never receive our pushes.
+    if (existing && !sameKey(existing.options?.applicationServerKey, applicationServerKey)) {
+      await existing.unsubscribe()
+      existing = null
+    }
+  } catch (err) {
+    throw new PushError(pushErrorCode(err), (err as Error).message)
   }
-  const subscription =
-    existing ??
-    (await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey,
-    }))
+
+  let subscription: PushSubscription
+  try {
+    subscription =
+      existing ??
+      (await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey,
+      }))
+  } catch (err) {
+    throw new PushError(pushErrorCode(err), (err as Error).message)
+  }
 
   const json = subscription.toJSON()
   const keys = json.keys
   if (!json.endpoint || !keys?.p256dh || !keys.auth) {
-    throw new Error("The browser returned an incomplete subscription")
+    throw new PushError("unknown", "The browser returned an incomplete subscription")
   }
 
-  await savePushSubscription({
-    endpoint: json.endpoint,
-    p256dh: keys.p256dh,
-    auth: keys.auth,
-    user_agent: navigator.userAgent.slice(0, 300),
-  })
+  try {
+    await savePushSubscription({
+      endpoint: json.endpoint,
+      p256dh: keys.p256dh,
+      auth: keys.auth,
+      user_agent: navigator.userAgent.slice(0, 300),
+    })
+  } catch (err) {
+    throw new PushError("save", (err as Error).message)
+  }
   return { ok: true }
 }
 

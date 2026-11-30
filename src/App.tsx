@@ -14,6 +14,7 @@ import Quiz from "@/pages/Quiz"
 import Flashcards from "@/pages/Flashcards"
 import Progress from "@/pages/Progress"
 import Profile from "@/pages/Profile"
+import NotificationsOnboarding from "@/pages/NotificationsOnboarding"
 import Sidebar from "@/components/layout/Sidebar"
 import AvatarMenu from "@/components/layout/AvatarMenu"
 import { Logo, LogoMark } from "@/components/ui/Logo"
@@ -63,6 +64,18 @@ function useHashRoute(): [Route, Navigate] {
   return [route, navigate]
 }
 
+const PUSH_ONBOARDING_PREFIX = "blyppo.push-onboarding."
+
+/** True once this device has answered the notification offer for this account. */
+function pushOnboardingSeen(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === "1"
+  } catch {
+    // Storage blocked: never trap the user on a screen that cannot be dismissed
+    return true
+  }
+}
+
 function AppContent() {
   const { user, loading, refreshUser, recoveringPassword } = useAuth()
   const { t } = useT()
@@ -71,6 +84,7 @@ function AppContent() {
   const screen: Screen = user && route.screen === "landing" ? "dashboard" : route.screen
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [authView, setAuthView] = useState<"login" | "signup" | "forgot">("login")
+  const [pushOnboardingClosed, setPushOnboardingClosed] = useState(false)
 
   if (loading) {
     return (
@@ -111,6 +125,23 @@ function AppContent() {
   const hasFullName = user.user_metadata?.full_name?.trim()
   if (!hasFullName) {
     return <CompleteProfile onComplete={refreshUser} />
+  }
+
+  // Notifications belong to this device: offer them once, after the first sign-in here.
+  const pushOnboardingKey = `${PUSH_ONBOARDING_PREFIX}${user.id}`
+  if (!pushOnboardingClosed && !pushOnboardingSeen(pushOnboardingKey)) {
+    return (
+      <NotificationsOnboarding
+        onDone={() => {
+          try {
+            localStorage.setItem(pushOnboardingKey, "1")
+          } catch {
+            // Storage blocked: the offer comes back next visit, nothing is lost
+          }
+          setPushOnboardingClosed(true)
+        }}
+      />
+    )
   }
 
   return (
