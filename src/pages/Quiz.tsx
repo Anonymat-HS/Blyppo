@@ -133,6 +133,8 @@ export default function Quiz({
         ? {
             id: MIXED,
             titre: t("{n} courses mixed", { n: picked.length }),
+            tags: [],
+            pinned: false,
             created_at: "",
             quiz_count: picked.reduce((sum, c) => sum + c.quiz_count, 0),
           }
