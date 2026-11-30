@@ -60,8 +60,7 @@ export async function callGenerateFunction(
     setRetrying
   )
 }
-/** Permanently deletes the signed-in user's account and all their data, then signs out. */
-export async function deleteAccount(): Promise<void> {
+/** Permanently deletes the signed-in user's account and all their data, then signs out. */export async function deleteAccount(): Promise<void> {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) throw new Error("Not authenticated")
 
@@ -138,4 +137,31 @@ export async function uploadCourseFile(
 
     xhr.send(formData)
   })
+}
+
+export interface PushSendResult {
+  /** Subscriptions the push service accepted */
+  sent: number
+  /** Subscriptions the push service no longer accepts (they were removed) */
+  removed: number
+  total: number
+}
+
+/** Sends a notification to every device subscribed by the signed-in user. */
+export async function sendTestPush(input: { title: string; body: string }): Promise<PushSendResult> {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error("Not authenticated")
+
+  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-push`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ...input, url: "/#/dashboard" }),
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.error || `Request failed (error ${res.status})`)
+  return body as PushSendResult
 }
