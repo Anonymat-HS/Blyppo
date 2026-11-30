@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { CheckCircle, Flag, Loader2, MessageSquareHeart, X } from "lucide-react"
+import { CheckCircle, Flag, Loader2, MessageSquareHeart, Star, X } from "lucide-react"
 import { submitFeedback, type FeedbackInput, type ReportReason } from "@/lib/api"
 import { primaryButton } from "@/components/ui/PageStates"
 import { useT } from "@/lib/i18n"
@@ -12,7 +12,7 @@ const REASONS: { id: ReportReason; label: string }[] = [
   { id: "other", label: "Something else" },
 ]
 
-const RATINGS = ["😞", "😕", "😐", "🙂", "😍"]
+const RATINGS = [1, 2, 3, 4, 5]
 
 /** What the dialog is about: one quiz question, one flashcard, or the app in general. */
 export type FeedbackTarget =
@@ -159,21 +159,24 @@ export default function FeedbackDialog({ target, onClose }: { target: FeedbackTa
               <fieldset className="mb-4">
                 <legend className="text-xs font-semibold text-white/50 mb-2">{t("How do you like Blyppo? (optional)")}</legend>
                 <div className="flex gap-2">
-                  {RATINGS.map((emoji, i) => (
-                    <button
-                      key={emoji}
-                      onClick={() => setRating(rating === i + 1 ? null : i + 1)}
-                      aria-label={t("{n} out of 5", { n: i + 1 })}
-                      aria-pressed={rating === i + 1}
-                      className={`w-11 h-11 rounded-xl text-xl border transition-all ${
-                        rating === i + 1
-                          ? "bg-spark/15 border-spark/50 scale-110"
-                          : "bg-white/[0.03] border-white/10 opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      {emoji}
-                    </button>
-                  ))}
+                  {RATINGS.map((value) => {
+                    const filled = rating !== null && value <= rating
+                    return (
+                      <button
+                        key={value}
+                        onClick={() => setRating(rating === value ? null : value)}
+                        aria-label={t("{n} out of 5", { n: value })}
+                        aria-pressed={rating === value}
+                        className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-all ${
+                          rating === value
+                            ? "bg-spark/15 border-spark/50 scale-110"
+                            : "bg-white/[0.03] border-white/10"
+                        } ${filled ? "text-spark" : "text-white/30 hover:text-white/60"}`}
+                      >
+                        <Star size={20} className={filled ? "fill-current" : ""} />
+                      </button>
+                    )
+                  })}
                 </div>
               </fieldset>
             )}
