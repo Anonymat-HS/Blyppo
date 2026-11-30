@@ -137,14 +137,34 @@ const fr: Record<string, string> = {
   "App news and important account updates on this device. Nothing else: no ads, no email.":
     "Les nouveautés de Blyppo et les informations importantes de ton compte, sur cet appareil. Rien d'autre : pas de publicité, pas d'e-mail.",
   "Checking notifications…": "Vérification des notifications…",
-  "Notifications are not available in this browser.":
-    "Les notifications ne sont pas disponibles dans ce navigateur.",
+  "Notifications do not work inside the app you came from. Open Blyppo in Chrome or Safari.":
+    "Les notifications ne fonctionnent pas dans l'appli depuis laquelle tu as ouvert Blyppo. Ouvre Blyppo dans Chrome ou Safari.",
+  "This browser cannot receive notifications. Install Chrome (Android) or Firefox, then open Blyppo there.":
+    "Ce navigateur ne peut pas recevoir de notifications. Installe Chrome (Android) ou Firefox, puis ouvre Blyppo dedans.",
   "Open Blyppo over HTTPS to enable notifications.":
     "Ouvre Blyppo en HTTPS pour activer les notifications.",
-  "Add Blyppo to your home screen first, then come back to this screen.":
-    "Ajoute d'abord Blyppo à ton écran d'accueil, puis reviens sur cet écran.",
+  "On iPhone, open Blyppo in Safari, tap Share, then Add to Home Screen. Notifications work only in the installed app.":
+    "Sur iPhone, ouvre Blyppo dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Les notifications ne marchent que dans l'app installée.",
   "Notifications are blocked for Blyppo. Allow them in your browser or phone settings, then check again.":
     "Les notifications sont bloquées pour Blyppo. Autorise-les dans les réglages du navigateur ou du téléphone, puis vérifie à nouveau.",
+  "Android: Settings → Apps → Chrome → Notifications. Battery saver can also delay them.":
+    "Android : Réglages → Applications → Chrome → Notifications. L'économiseur de batterie peut aussi les retarder.",
+  "iPhone and iPad: Settings → Notifications → Blyppo.":
+    "iPhone et iPad : Réglages → Notifications → Blyppo.",
+  "Computer: lock icon in the address bar → Notifications → Allow.":
+    "Ordinateur : icône cadenas dans la barre d'adresse → Notifications → Autoriser.",
+  "Notifications can also be blocked by your phone settings. {hint}":
+    "Les notifications peuvent aussi être bloquées par les réglages du téléphone. {hint}",
+  "This phone cannot reach the push service. Check that Google Play services is enabled, or try Chrome.":
+    "Ce téléphone n'atteint pas le service de notifications. Vérifie que les services Google Play sont activés, ou essaie Chrome.",
+  "Private browsing or a storage setting blocks notifications. Open a normal window and try again.":
+    "La navigation privée ou un réglage de stockage bloque les notifications. Ouvre une fenêtre normale et réessaie.",
+  "This device is ready but the subscription could not be saved. Check your connection and try again.":
+    "L'appareil est prêt mais l'enregistrement a échoué. Vérifie ta connexion et réessaie.",
+  "No internet connection. Check your connection and try again.":
+    "Pas de connexion Internet. Vérifie ta connexion et réessaie.",
+  "Your browser did not show the permission request. Allow notifications for this site from the lock icon next to the address, then try again.":
+    "Ton navigateur n'a pas affiché la demande d'autorisation. Autorise les notifications pour ce site via l'icône cadenas à côté de l'adresse, puis réessaie.",
   "Checking…": "Vérification…",
   "Check again": "Vérifier à nouveau",
   "Enabling…": "Activation…",
@@ -168,7 +188,9 @@ const fr: Record<string, string> = {
     "Impossible de désactiver les notifications : {message}",
   "Could not send the test notification: {message}":
     "Impossible d'envoyer la notification de test : {message}",
-  "Notification permission was not granted.": "L'autorisation de notification n'a pas été accordée.",
+  "Stay in the loop": "Reste informé",
+  "Turn on notifications on this device to get Blyppo news. You can also do it later from your profile.":
+    "Active les notifications sur cet appareil pour recevoir les nouveautés de Blyppo. Tu peux aussi le faire plus tard depuis ton profil.",
   "iPhone and iPad: notifications require the app installed on the home screen (iOS 16.4 or later).":
     "iPhone et iPad : les notifications nécessitent l'app installée sur l'écran d'accueil (iOS 16.4 ou plus récent).",
 }

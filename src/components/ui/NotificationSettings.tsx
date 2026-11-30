@@ -5,10 +5,12 @@ import { sendTestPush } from "@/lib/supabase/functions"
 import {
   detectPushEnv,
   pushBlockedReason,
+  pushPlatform,
   type PushBlockedReason,
 } from "@/lib/utils/push"
 import {
   isThisDeviceSubscribed,
+  PushError,
   subscribeToPush,
   unsubscribeFromPush,
 } from "@/lib/push"
@@ -26,6 +28,51 @@ export default function NotificationSettings() {
   const [busy, setBusy] = useState<Busy>(null)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+
+  const env = detectPushEnv()
+  // Where the "allow notifications" setting lives on this device.
+  const platformHint = {
+    android: t("Android: Settings → Apps → Chrome → Notifications. Battery saver can also delay them."),
+    ios: t("iPhone and iPad: Settings → Notifications → Blyppo."),
+    desktop: t("Computer: lock icon in the address bar → Notifications → Allow."),
+  }[pushPlatform(env)]
+
+  /** Every failure gets a message that says what to do, not a raw DOMException. */
+  function describeFailure(err: unknown): string {
+    if (err instanceof PushError) {
+      switch (err.code) {
+        case "permission":
+          return t(
+            "Notifications are blocked for Blyppo. Allow them in your browser or phone settings, then check again."
+          )
+        case "push-service":
+          return t(
+            "This phone cannot reach the push service. Check that Google Play services is enabled, or try Chrome."
+          )
+        case "unsupported":
+          return t(
+            "This browser cannot receive notifications. Install Chrome (Android) or Firefox, then open Blyppo there."
+          )
+        case "insecure":
+          return t("Open Blyppo over HTTPS to enable notifications.")
+        case "network":
+          return t("No internet connection. Check your connection and try again.")
+        case "sw":
+          return t(
+            "Private browsing or a storage setting blocks notifications. Open a normal window and try again."
+          )
+        case "save":
+          return t(
+            "This device is ready but the subscription could not be saved. Check your connection and try again."
+          )
+        case "unknown":
+          break
+      }
+    }
+    return t("Could not enable notifications: {message}", {
+      message: err instanceof Error ? err.message : String(err),
+    })
+  }
 
   const check = useCallback(async () => {
     setError(null)
@@ -58,13 +105,19 @@ export default function NotificationSettings() {
       const result = await subscribeToPush()
       if (!result.ok) {
         setStatus(result.reason === "denied" ? "denied" : "off")
-        if (result.reason === "dismissed") setError(t("Notification permission was not granted."))
+        if (result.reason === "dismissed") {
+          setError(
+            t(
+              "Your browser did not show the permission request. Allow notifications for this site from the lock icon next to the address, then try again."
+            )
+          )
+        }
         return
       }
       setStatus("on")
       setMessage(t("Notifications are enabled on this device."))
     } catch (err) {
-      setError(t("Could not enable notifications: {message}", { message: (err as Error).message }))
+      setError(describeFailure(err))
     } finally {
       setBusy(null)
     }
@@ -140,9 +193,19 @@ export default function NotificationSettings() {
         </p>
       )}
 
+      {status === "in-app" && (
+        <p className="text-sm" style={{ color: MUTED }}>
+          {t(
+            "Notifications do not work inside the app you came from. Open Blyppo in Chrome or Safari."
+          )}
+        </p>
+      )}
+
       {status === "browser" && (
         <p className="text-sm" style={{ color: MUTED }}>
-          {t("Notifications are not available in this browser.")}
+          {t(
+            "This browser cannot receive notifications. Install Chrome (Android) or Firefox, then open Blyppo there."
+          )}
         </p>
       )}
 
@@ -154,7 +217,9 @@ export default function NotificationSettings() {
 
       {status === "ios-install" && (
         <p className="text-sm" style={{ color: MUTED }}>
-          {t("Add Blyppo to your home screen first, then come back to this screen.")}
+          {t(
+            "On iPhone, open Blyppo in Safari, tap Share, then Add to Home Screen. Notifications work only in the installed app."
+          )}
         </p>
       )}
 
@@ -164,6 +229,9 @@ export default function NotificationSettings() {
             {t(
               "Notifications are blocked for Blyppo. Allow them in your browser or phone settings, then check again."
             )}
+          </p>
+          <p className="text-[11px] mt-2" style={{ color: "rgba(255,255,255,0.45)" }}>
+            {platformHint}
           </p>
           <button
             type="button"
@@ -217,6 +285,11 @@ export default function NotificationSettings() {
               {busy === "disable" ? t("Disabling…") : t("Disable notifications")}
             </button>
           </div>
+          <p className="text-[11px] mt-3" style={{ color: "rgba(255,255,255,0.45)" }}>
+            {t("Notifications can also be blocked by your phone settings. {hint}", {
+              hint: platformHint,
+            })}
+          </p>
         </div>
       )}
 
