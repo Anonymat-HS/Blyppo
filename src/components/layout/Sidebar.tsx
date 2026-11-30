@@ -5,6 +5,7 @@ import {
   Layers,
   TrendingUp,
   Flame,
+  User,
   X,
 } from "lucide-react"
 import type { Screen } from "@/App"
@@ -26,6 +27,7 @@ const navItems: { id: Screen; label: string; icon: React.ElementType }[] = [
   { id: "quiz", label: "Quiz", icon: Brain },
   { id: "flashcards", label: "Flashcards", icon: Layers },
   { id: "progress", label: "Progress", icon: TrendingUp },
+  { id: "profile", label: "Profile", icon: User },
 ]
 
 export default function Sidebar({
