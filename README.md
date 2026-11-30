@@ -253,10 +253,10 @@ CI runs typecheck, lint, tests and build on every pull request.
 
 ### Feedback email webhook
 
-Each INSERT into `public.feedback` fires a Supabase Database Webhook that calls `notify-feedback`,
-which sends the report by email through Resend.
+Each INSERT into `public.feedback` fires a Supabase webhook on database events that calls
+`notify-feedback`, which sends the report by email through Resend.
 
-1. Dashboard → **Database → Webhooks → Create a webhook**.
+1. Dashboard → **Integrations → Webhooks → Create a webhook**.
 2. Name it `feedback-email`, table `public.feedback`, event **Insert**.
 3. URL: `https://<ref>.supabase.co/functions/v1/notify-feedback`.
 4. Add the header `x-webhook-secret` with the value of `FEEDBACK_WEBHOOK_SECRET`.
