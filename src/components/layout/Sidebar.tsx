@@ -3,6 +3,7 @@ import {
   Upload,
   Brain,
   Layers,
+  NotebookPen,
   TrendingUp,
   Flame,
   User,
@@ -26,6 +27,7 @@ const navItems: { id: Screen; label: string; icon: React.ElementType }[] = [
   { id: "upload", label: "Upload Course", icon: Upload },
   { id: "quiz", label: "Quiz", icon: Brain },
   { id: "flashcards", label: "Flashcards", icon: Layers },
+  { id: "notes", label: "Notes", icon: NotebookPen },
   { id: "progress", label: "Progress", icon: TrendingUp },
   { id: "profile", label: "Profile", icon: User },
 ]
