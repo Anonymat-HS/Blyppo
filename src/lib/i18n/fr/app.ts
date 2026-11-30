@@ -131,6 +131,46 @@ const fr: Record<string, string> = {
   "Play the quiz now": "Jouer au quiz maintenant",
   "Upload another": "Importer un autre cours",
   "Upload failed": "Échec de l'import",
+
+  // Notifications (Profile)
+  "Notifications": "Notifications",
+  "App news and important account updates on this device. Nothing else: no ads, no email.":
+    "Les nouveautés de Blyppo et les informations importantes de ton compte, sur cet appareil. Rien d'autre : pas de publicité, pas d'e-mail.",
+  "Checking notifications…": "Vérification des notifications…",
+  "Notifications are not available in this browser.":
+    "Les notifications ne sont pas disponibles dans ce navigateur.",
+  "Open Blyppo over HTTPS to enable notifications.":
+    "Ouvre Blyppo en HTTPS pour activer les notifications.",
+  "Add Blyppo to your home screen first, then come back to this screen.":
+    "Ajoute d'abord Blyppo à ton écran d'accueil, puis reviens sur cet écran.",
+  "Notifications are blocked for Blyppo. Allow them in your browser or phone settings, then check again.":
+    "Les notifications sont bloquées pour Blyppo. Autorise-les dans les réglages du navigateur ou du téléphone, puis vérifie à nouveau.",
+  "Checking…": "Vérification…",
+  "Check again": "Vérifier à nouveau",
+  "Enabling…": "Activation…",
+  "Enable notifications": "Activer les notifications",
+  "You can turn them off at any time.": "Tu peux les désactiver à tout moment.",
+  "Notifications are enabled on this device.": "Les notifications sont activées sur cet appareil.",
+  "Send a test notification": "Envoyer une notification de test",
+  "Disabling…": "Désactivation…",
+  "Disable notifications": "Désactiver les notifications",
+  "Notifications are disabled on this device.": "Les notifications sont désactivées sur cet appareil.",
+  "The test notification works: you are all set for Blyppo news.":
+    "La notification de test fonctionne : tu es prêt à recevoir les nouveautés de Blyppo.",
+  "Test notification sent to {n} device(s).": "Notification de test envoyée à {n} appareil(s).",
+  "No device is subscribed for this account yet.":
+    "Aucun appareil n'est encore abonné pour ce compte.",
+  "Could not check notifications: {message}":
+    "Impossible de vérifier les notifications : {message}",
+  "Could not enable notifications: {message}":
+    "Impossible d'activer les notifications : {message}",
+  "Could not disable notifications: {message}":
+    "Impossible de désactiver les notifications : {message}",
+  "Could not send the test notification: {message}":
+    "Impossible d'envoyer la notification de test : {message}",
+  "Notification permission was not granted.": "L'autorisation de notification n'a pas été accordée.",
+  "iPhone and iPad: notifications require the app installed on the home screen (iOS 16.4 or later).":
+    "iPhone et iPad : les notifications nécessitent l'app installée sur l'écran d'accueil (iOS 16.4 ou plus récent).",
 }
 
 export default fr

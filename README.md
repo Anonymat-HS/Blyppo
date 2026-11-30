@@ -194,7 +194,7 @@ npm run dev            # http://localhost:8443
    For an existing database, run the files in `supabase/migrations/` in order instead.
 3. Deploy the Edge Functions with the CLI (they import `_shared/`, which the dashboard editor cannot bundle):
    ```bash
-   supabase functions deploy extract-course generate-quiz generate-flashcards delete-account --project-ref <ref>
+   supabase functions deploy extract-course generate-quiz generate-flashcards delete-account send-push --project-ref <ref>
    # Webhooks have no user JWT, so this one must be deployed without JWT verification.
    # Its shared secret is checked inside the function instead.
    supabase functions deploy notify-feedback --no-verify-jwt --project-ref <ref>
@@ -271,6 +271,34 @@ Reports and feedback land in the `feedback` table (migration `005_feedback.sql`)
 their own rows; read them in the Supabase dashboard (**Table editor → feedback**), newest first. The
 webhook above also emails each report to the owner. A report keeps a `snapshot` of the question so it
 stays readable if the course is deleted. Each user can send at most 30 messages a day.
+
+## Web push notifications
+
+Users opt in from **Profile → Notifications**. The browser subscription is stored in
+`push_subscriptions` (migration `010_push_subscriptions.sql`), one row per device, and is deleted on
+opt-out. `send-push` reads those rows with the service role; it never runs for someone who did not opt in.
+
+| Secret | Value |
+|---|---|
+| `VAPID_KEYS` | JWK pair `{"publicKey":{...},"privateKey":{...}}` for the Web Push sender |
+| `VAPID_SUBJECT` | Contact URL, e.g. `https://blyppo.vercel.app` |
+| `PUSH_ADMIN_EMAILS` | Comma-separated emails allowed to broadcast (optional) |
+
+Only the public half of the key pair is in the app (`src/lib/pushVapid.ts`). Generate a new pair with:
+
+```bash
+node -e 'const {webcrypto:w}=require("node:crypto");(async()=>{const p=await w.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);const pub=await w.subtle.exportKey("jwk",p.publicKey);const priv=await w.subtle.exportKey("jwk",p.privateKey);const raw=Buffer.from(await w.subtle.exportKey("raw",p.publicKey)).toString("base64url");console.log("VAPID_KEYS="+JSON.stringify({publicKey:pub,privateKey:priv}));console.log("VAPID_PUBLIC_KEY="+raw)})()'
+```
+
+Paste the `VAPID_KEYS` line into `supabase secrets set VAPID_KEYS=<json>` (never in the repo), put the
+`VAPID_PUBLIC_KEY` value into `src/lib/pushVapid.ts` and redeploy the frontend: an old key pair makes
+every stored subscription invalid.
+
+A signed-in user can only notify their own devices. Broadcasting to everyone requires `broadcast: true`
+and an email listed in `PUSH_ADMIN_EMAILS`. Expired subscriptions (HTTP 404/410) are deleted on send.
+
+**iPhone and iPad:** Web Push works only in the app installed on the home screen (iOS 16.4+). The
+settings card explains this instead of failing silently. Native apps are out of scope.
 
 ## Security
 

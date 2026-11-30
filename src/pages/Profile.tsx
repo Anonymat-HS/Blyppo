@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/supabase/auth"
 import { useUserStats } from "@/hooks/useUserStats"
 import ErrorState from "@/components/ui/ErrorState"
 import DeleteAccount from "@/components/ui/DeleteAccount"
+import NotificationSettings from "@/components/ui/NotificationSettings"
 import { useT } from "@/lib/i18n"
 
 const MAX_AVATAR_MB = 2
@@ -374,6 +375,8 @@ export default function Profile({ onBack }: { onBack: () => void }) {
           </div>
         )}
       </div>
+
+      <NotificationSettings />
 
       <DeleteAccount />
     </div>

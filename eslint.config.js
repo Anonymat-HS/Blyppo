@@ -23,4 +23,11 @@ export default tseslint.config(
       globals: { Deno: "readonly", File: "readonly", FormData: "readonly", Request: "readonly", Response: "readonly", console: "readonly" },
     },
   },
+  {
+    // Service worker: runs in the worker global scope, not the window
+    files: ["public/sw.js"],
+    languageOptions: {
+      globals: { self: "readonly", URL: "readonly" },
+    },
+  },
 )
